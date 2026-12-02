@@ -1,19 +1,19 @@
 # Detection
 
 Object detection locates subjects in a frame and returns axis-aligned bounding
-boxes with a confidence and class label. In Physiotrack it is the entry point for
+boxes with a confidence and class label. In PySen2Sem it is the entry point for
 most pipelines — person boxes feed pose and tracking, face boxes feed face
 parsing and head-orientation. Use it whenever you need *where* something is before
 deciding *what* to measure.
 
-Detectors are exposed as ready-to-use presets on [`Detection`][physiotrack.Detection].
-Instantiate a preset, call [`predict`][physiotrack.Detection] (or call the instance
-directly), and read the returned [`Result`][physiotrack.Result].
+Detectors are exposed as ready-to-use presets on [`Detection`][pysen2sem.Detection].
+Instantiate a preset, call [`predict`][pysen2sem.Detection] (or call the instance
+directly), and read the returned [`Result`][pysen2sem.Result].
 
 ## Quick start
 
 ```python
-from physiotrack import Detection
+from pysen2sem import Detection
 import cv2
 
 image = cv2.imread("frame_1.png")
@@ -33,14 +33,14 @@ incompatible model. See the [Model Zoo](../model-zoo.md) for every variant.
 
 | Preset | Backend | Classes | Description |
 | --- | --- | --- | --- |
-| [`Detection.Person`][physiotrack.Detection.Person] | YOLO | `[0]` (person) | People only; class filter is pinned to person. |
-| [`Detection.VR`][physiotrack.Detection.VR] | YOLO | `VR-head` | VR-headset boxes; use `Segmentation.VRHead` when masks are needed. |
-| [`Detection.VRStudent`][physiotrack.Detection.VRStudent] | YOLO | `VR-person` | Full-person boxes for people wearing a VR headset. |
-| [`Detection.Custom`][physiotrack.Detection.Custom] | YOLO | any | Run any validated `Models.Detection.*` variant. |
+| [`Detection.Person`][pysen2sem.Detection.Person] | YOLO | `[0]` (person) | People only; class filter is pinned to person. |
+| [`Detection.VR`][pysen2sem.Detection.VR] | YOLO | `VR-head` | VR-headset boxes; use `Segmentation.VRHead` when masks are needed. |
+| [`Detection.VRStudent`][pysen2sem.Detection.VRStudent] | YOLO | `VR-person` | Full-person boxes for people wearing a VR headset. |
+| [`Detection.Custom`][pysen2sem.Detection.Custom] | YOLO | any | Run any validated `Models.Detection.*` variant. |
 
 !!! info "Faces"
-    Face detectors live with the rest of face analysis: [`Face`][physiotrack.Face]
-    and the VR-tuned [`VRFace`][physiotrack.VRFace] share this constructor and return
+    Face detectors live with the rest of face analysis: [`Face`][pysen2sem.Face]
+    and the VR-tuned [`VRFace`][pysen2sem.VRFace] share this constructor and return
     a `Result` with `task="face"`. See the [Face analysis guide](face.md).
 
 ### VR objects and people
@@ -48,7 +48,7 @@ incompatible model. See the [Model Zoo](../model-zoo.md) for every variant.
 These presets answer different questions. `Detection.VR` locates the headset region,
 `Detection.VRStudent` locates the full body of a VR-equipped person, and
 `Detection.Person` locates people regardless of whether they wear a headset. Run the
-[VR detection example](https://github.com/tharindu326/physiotrack/tree/main/examples/vr_detection)
+[VR detection example](https://github.com/Multimodal-Sensing-Lab/pysen2sem/tree/main/examples/vr_detection)
 to compare all three on the same synthetic lab scene.
 
 Only a medium VR-head checkpoint (`yolo11m_VR_head.pt`) is currently published.
@@ -64,7 +64,7 @@ other two, and reports every model in its panels and JSON output.
 different detection tasks and are not accuracy scores.*
 
 ```python
-from physiotrack import Detection, Models
+from pysen2sem import Detection, Models
 
 # Custom preset: choose an explicit validated model
 det = Detection.Custom(model=Models.Detection.YOLO.VR.m_vr, conf=0.3)
@@ -92,12 +92,12 @@ detector = Detection.Person(device=0)          # run on the first CUDA device
 result = detector.predict(image, conf=0.5, iou=0.6)
 ```
 
-See [`Detection`][physiotrack.Detection] for the full constructor signature.
+See [`Detection`][pysen2sem.Detection] for the full constructor signature.
 
 ## Working with results
 
-`predict` returns a [`Result`][physiotrack.Result] for a single frame. It behaves
-like a sequence of [`Instance`][physiotrack.Instance] objects and exposes a
+`predict` returns a [`Result`][pysen2sem.Result] for a single frame. It behaves
+like a sequence of [`Instance`][pysen2sem.Instance] objects and exposes a
 vectorized `boxes` view.
 
 ```python
@@ -113,7 +113,7 @@ for inst in result:                      # iterate detections
 data = result.to_dict()  # JSON-friendly: {"task": "detect", "instances": [...]}
 ```
 
-Render an annotated copy with [`Result.plot`][physiotrack.Result.plot] — the source
+Render an annotated copy with [`Result.plot`][pysen2sem.Result.plot] — the source
 frame is never modified:
 
 ```python
@@ -147,7 +147,7 @@ See [Result objects](../api/results.md) for every field and rendering toggle.
 
 ## See also
 
-- [VR-head and VR-person example](https://github.com/tharindu326/physiotrack/tree/main/examples/vr_detection) — compare VR regions, VR-equipped people, and all people.
+- [VR-head and VR-person example](https://github.com/Multimodal-Sensing-Lab/pysen2sem/tree/main/examples/vr_detection) — compare VR regions, VR-equipped people, and all people.
 - [`Detection` API reference](../api/detection.md) — full class and preset docs.
 - [Result objects](../api/results.md) — `boxes`, `Instance`, `to_dict`, `plot`.
 - [Model Zoo](../model-zoo.md) — available detection backbones.

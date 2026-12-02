@@ -9,7 +9,7 @@ its neighbour, which looks like "the feature didn't work" rather than like a bug
 import numpy as np
 import pytest
 
-from physiotrack.core.panel import PanelMixin, attach_stack
+from pysen2sem.core.panel import PanelMixin, attach_stack
 
 
 class Panel(PanelMixin):
@@ -190,13 +190,13 @@ class TestCompositing:
 class TestEveryPanelFollowsTheProtocol:
     def test_all_panel_classes_share_one_attach_method(self):
         """No class may reintroduce its own attach method or a bespoke name."""
-        from physiotrack.core.depth_view import DepthView
-        from physiotrack.core.ego_view import EgoVideoView
-        from physiotrack.core.radar_view import RadarView
-        from physiotrack.core.rom_skeleton_view import ROMSkeletonView
-        from physiotrack.signals.plotting._estimator_panel import EstimatorPanel
-        from physiotrack.signals.plotting.angle_plotter import JointAnglePlotter
-        from physiotrack.signals.plotting.keypoint_plotter import KeypointMotionPlotter
+        from pysen2sem.core.depth_view import DepthView
+        from pysen2sem.core.ego_view import EgoVideoView
+        from pysen2sem.core.radar_view import RadarView
+        from pysen2sem.core.rom_skeleton_view import ROMSkeletonView
+        from pysen2sem.signals.plotting._estimator_panel import EstimatorPanel
+        from pysen2sem.signals.plotting.angle_plotter import JointAnglePlotter
+        from pysen2sem.signals.plotting.keypoint_plotter import KeypointMotionPlotter
 
         classes = [DepthView, EgoVideoView, RadarView, ROMSkeletonView,
                    EstimatorPanel, JointAnglePlotter, KeypointMotionPlotter]
@@ -211,7 +211,7 @@ class TestEveryPanelFollowsTheProtocol:
 
     def test_realtime_plotter_push_is_not_named_plot(self):
         """`plot()` renders a result library-wide; pushing a sample is `push()`."""
-        from physiotrack.signals.plotting.realtime_plotter import RealTimePlotter
+        from pysen2sem.signals.plotting.realtime_plotter import RealTimePlotter
 
         assert hasattr(RealTimePlotter, "push")
         assert "plot" not in vars(RealTimePlotter)
@@ -236,10 +236,10 @@ class TestVisibilityGuards:
     def test_disabled_views_draw_nothing(self, frame):
         import numpy as np
 
-        from physiotrack.core.depth_view import DepthView
-        from physiotrack.core.ego_view import EgoVideoView
-        from physiotrack.core.radar_view import RadarView
-        from physiotrack.core.rom_skeleton_view import ROMSkeletonView
+        from pysen2sem.core.depth_view import DepthView
+        from pysen2sem.core.ego_view import EgoVideoView
+        from pysen2sem.core.radar_view import RadarView
+        from pysen2sem.core.rom_skeleton_view import ROMSkeletonView
 
         canvas = np.full((60, 120, 3), 200, np.uint8)
         cases = [
@@ -257,9 +257,9 @@ class TestVisibilityGuards:
     def test_views_with_no_data_yet_draw_nothing(self, frame):
         import numpy as np
 
-        from physiotrack.core.depth_view import DepthView
-        from physiotrack.core.ego_view import EgoVideoView
-        from physiotrack.core.rom_skeleton_view import ROMSkeletonView
+        from pysen2sem.core.depth_view import DepthView
+        from pysen2sem.core.ego_view import EgoVideoView
+        from pysen2sem.core.rom_skeleton_view import ROMSkeletonView
 
         canvas = np.full((60, 120, 3), 200, np.uint8)
         cases = [
@@ -288,7 +288,7 @@ class TestVisibilityGuards:
 
 class TestInfoPanel:
     def test_draws_only_in_the_requested_corner_and_copies(self):
-        from physiotrack.core.overlay import draw_info_panel
+        from pysen2sem.core.overlay import draw_info_panel
 
         image = np.full((480, 640, 3), 200, np.uint8)
         annotated = draw_info_panel(image, ["Faces detected: 2", "Detector: test.pt"])

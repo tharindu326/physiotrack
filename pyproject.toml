@@ -3,16 +3,19 @@ requires = ["setuptools>=77", "setuptools-scm>=8"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "physiotrack"
-description = "Contactless human sensing and body-signal extraction from RGB video: person detection, tracking, 2D/3D pose, face analysis, segmentation, monocular depth, and physiological signals (rPPG heart rate, HRV, respiration)."
+name = "pysen2sem"
+description = "Sensing-to-semantics framework for human understanding (formerly Physiotrack). Released for RGB video: person detection, tracking, 2D/3D pose, face analysis, segmentation, monocular depth, and physiological signals (rPPG heart rate, HRV, respiration)."
 readme = "README.md"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [
   { name = "Tharindu Ekanayake", email = "physiotrack.ai@gmail.com" },
+  { name = "Constantino Álvarez Casado" },
 ]
 keywords = [
+  "human-sensing",
+  "multimodal-sensing",
   "computer-vision",
   "human-pose-estimation",
   "pose-estimation",
@@ -43,7 +46,7 @@ classifiers = [
 
 # The version is derived from git tags by setuptools-scm (see [tool.setuptools_scm]).
 # Tags are the single source of truth, so the packaged version cannot drift from the
-# released tag. Read it at runtime via ``physiotrack.__version__``.
+# released tag. Read it at runtime via ``pysen2sem.__version__``.
 dynamic = ["version"]
 
 # Runtime requirements for the documented code paths: the predictors, the model
@@ -87,7 +90,7 @@ dependencies = [
 pose3d = [
   "smplx>=0.1.28",
 ]
-# Face-analysis stages beyond detection and head orientation (physiotrack.face):
+# Face-analysis stages beyond detection and head orientation (pysen2sem.face):
 # FaceLandmarks runs MediaPipe, FaceExpression runs an ONNX model, GazeEstimator loads
 # safetensors weights. Kept optional so pose/rPPG users do not pull these runtimes.
 # A GPU build of ONNX Runtime can replace `onnxruntime` (`onnxruntime-gpu`).
@@ -114,11 +117,11 @@ test = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/tharindu326/physiotrack"
-Documentation = "https://tharindu326.github.io/physiotrack/"
-Repository = "https://github.com/tharindu326/physiotrack"
-Issues = "https://github.com/tharindu326/physiotrack/issues"
-Changelog = "https://github.com/tharindu326/physiotrack/releases"
+Homepage = "https://github.com/Multimodal-Sensing-Lab/pysen2sem"
+Documentation = "https://multimodal-sensing-lab.github.io/pysen2sem/"
+Repository = "https://github.com/Multimodal-Sensing-Lab/pysen2sem"
+Issues = "https://github.com/Multimodal-Sensing-Lab/pysen2sem/issues"
+Changelog = "https://github.com/Multimodal-Sensing-Lab/pysen2sem/releases"
 
 [tool.setuptools_scm]
 # Fallback for builds from an archive with no git metadata. Keep in step with the
@@ -132,7 +135,7 @@ package-dir = { "" = "src" }
 where = ["src"]
 
 [tool.setuptools.package-data]
-physiotrack = ["assets/fonts/*.ttf", "py.typed"]
+pysen2sem = ["assets/fonts/*.ttf", "py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

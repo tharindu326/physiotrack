@@ -2,44 +2,96 @@
 
 # PySen2Sem (formerly Physiotrack)
 
-**Contactless human understanding: turning pixels into interpretable physiological and behavioral signals.**
+**From sensing to semantics: an open-source Python framework that turns sensor data about people into information that intelligent systems can use.**
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-green.svg)](https://www.python.org/downloads/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.9-ee4c2c.svg)](https://pytorch.org/)
 ![Status](https://img.shields.io/badge/status-under%20construction-FF0000)
-[![Docs](https://img.shields.io/badge/docs-physiotrack-00897b.svg)](https://tharindu326.github.io/physiotrack/)
+[![Docs](https://img.shields.io/badge/docs-pysen2sem-00897b.svg)](https://multimodal-sensing-lab.github.io/pysen2sem/)
 
-📖 **[Full documentation & API reference](https://tharindu326.github.io/physiotrack/)**
+📖 **[Full documentation & API reference](https://multimodal-sensing-lab.github.io/pysen2sem/)**
 
-[Why Physiotrack](#why-physiotrack) ·
+[Why PySen2Sem](#why-pysen2sem) ·
+[Scope](#scope-and-direction) ·
 [Architecture](#architecture) ·
 [Install](#installation) ·
 [Quick start](#quick-start) ·
 [Subsystems](#subsystem-guide) ·
 [Models](#model-registry) ·
 [Limitations](#scope--limitations) ·
+[Team](#team-and-contributors) ·
 [Citations](#citations)
 
 </div>
 
 ---
 
-**PySen2Sem** (formerly Physiotrack) is an open-source Python toolkit for contactless human understanding. It integrates
-state-of-the-art computer-vision models (YOLO11, RT-DETR, ViTPose, Sapiens, Depth-Anything-V2,
-ZipDepth, MotionBERT, 6DRepNet360, SegFace, MediaPipe Face Mesh, ETH-XGaze) into a **single, unified API** that extracts actionable, theory-linked
-signals from ordinary **RGB video**, for healthcare, education, XR, and operator-support
-systems. Developed at the **Center for Machine Vision and Signal Processing (CMVS), University of Oulu**.
+**PySen2Sem** (*sensing to semantics*), formerly **Physiotrack**, is the open-source framework of the
+**Multimodal Sensing Lab (MMSLab)** at the Center for Machine Vision and Signal Analysis
+(CMVS), University of Oulu. It works as a layer between the sensors and the intelligent
+system that uses them. Its input is what sensors record about a person. Its output is
+interpretable information about the body, the behavior and the state of that person,
+which an application, a language model or an AI agent can read.
+
+The project started as **Physiotrack**, a toolkit for camera-based physiological and
+motion analysis. We changed the name for two reasons. Other tools with names similar to Physiotrack
+exist. More importantly, the scope of the framework, which follows our research, is now
+broader than physiological tracking.
+The camera pipeline is the released core, and further sensing modalities and analysis
+modules are being added around it (see [Scope and direction](#scope-and-direction)).
+
+The released core integrates published computer-vision models (YOLO11, RT-DETR, ViTPose,
+Sapiens, Depth-Anything-V2, ZipDepth, MotionBERT, 6DRepNet360, SegFace, MediaPipe Face
+Mesh, ETH-XGaze) and methods of our own group (3DPCNet, OMIT, VR-specific detectors)
+behind a **single, unified API**, for use in healthcare, education, XR and
+operator-support systems.
 
 <div align="center">
 
-[![Physiotrack real-time inference demo](docs/images/vr_human_analysis.jpg)](https://youtu.be/DFVYfZCk3t4)
+[![PySen2Sem real-time inference demo](docs/images/vr_human_analysis.jpg)](https://youtu.be/DFVYfZCk3t4)
 
 ▶️ **[Watch the demo on YouTube](https://youtu.be/DFVYfZCk3t4)**
 
 </div>
 
-### Example outputs
+## Why PySen2Sem?
+
+Foundation models are good at labeling *what* they see. PySen2Sem is designed to help
+systems understand *what it means*. Raw video, audio or radio signals are large,
+difficult to interpret and private. A system that reasons about a person needs something
+else: measured quantities with a meaning, such as heart rate, respiration, posture, gaze
+or movement patterns, and the states that can be inferred from them.
+
+The philosophy is simple: **"send meaning, not pixels"**, so downstream AI agents can
+reason about human *states* instead of processing raw sensor data. The framework is
+modular for the same reason. A sensor, a model or the system that reads the output can be
+replaced without changing the rest.
+
+## Scope and direction
+
+PySen2Sem is under active development. The table separates what the repository contains
+today from what we are working on, so that nobody relies on a capability that is not
+there yet.
+
+| | Status | Content |
+|---|---|---|
+| **RGB video** | Released | Detection, multi-object tracking, 2D and 3D pose with viewpoint canonicalization, segmentation, monocular depth estimation, face analysis (head orientation, face mesh, expression, gaze, blinks), rPPG heart rate, HRV, respiration, joint angles and range of motion |
+| **Face analysis** | Released, being extended | Additional face stages and their validation on public benchmarks |
+| **Other sensing modalities** | Planned | Depth and thermal cameras, radio-frequency sensors (radar, Wi-Fi), wearables, audio |
+| **Analysis modules** | Planned | Machine learning on the extracted signals: supervised and unsupervised learning, clustering |
+| **Outputs for AI systems** | Planned | Structured results that language models and agents can read directly |
+
+Everything described in the rest of this README is released and works today on
+**monocular RGB video**. The planned rows describe the direction of the project and have
+no code in this repository yet.
+
+> **Coming from Physiotrack?** The Python package is now imported as `pysen2sem`.
+> `import physiotrack` still works and shows a deprecation warning, the environment
+> variable `PHYSIOTRACK_HOME` is still read, and an existing weight cache is reused, so
+> current scripts run unchanged.
+
+## Example outputs
 
 <div align="center">
 
@@ -55,20 +107,10 @@ systems. Developed at the **Center for Machine Vision and Signal Processing (CMV
 
 </div>
 
-## Why PySen2Sem?
-
-Foundational models are good at labeling *what* they see. PySen2Sem is designed to help systems
-understand *what it means*. It converts an ordinary RGB video stream into interpretable
-human-state features: pose and motion patterns, posture symmetry, head orientation and gaze
-stability, and rPPG-derived heart rate, heart-rate variability (HRV) and respiration rate.
-
-The philosophy is simple: **"send meaning, not pixels"**, so downstream AI agents can reason about
-human *states* instead of processing raw video.
-
----
-
 ## Table of Contents
 
+- [Why PySen2Sem?](#why-pysen2sem)
+- [Scope and direction](#scope-and-direction)
 - [Architecture](#architecture)
 - [Key Features](#key-features)
 - [Installation](#installation)
@@ -82,7 +124,8 @@ human *states* instead of processing raw video.
 - [Citations](#citations)
 - [Contributing](#contributing)
 - [License](#license)
-- [Authors & Acknowledgments](#authors)
+- [Team and contributors](#team-and-contributors)
+- [Acknowledgments](#acknowledgments)
 
 ---
 
@@ -261,8 +304,8 @@ first, then the package. The command below is CPU-only; for CUDA, ROCm, or Apple
 Silicon use the official [PyTorch selector](https://pytorch.org/get-started/locally/).
 
 ```bash
-git clone https://github.com/tharindu326/physiotrack.git
-cd physiotrack
+git clone https://github.com/Multimodal-Sensing-Lab/pysen2sem.git
+cd pysen2sem
 
 python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 
@@ -295,28 +338,32 @@ install works, Docker layer caching is not defeated by a multi-gigabyte write in
 
 | | Location |
 | --- | --- |
-| `$PHYSIOTRACK_HOME` set | `$PHYSIOTRACK_HOME/weights` |
-| `$XDG_CACHE_HOME` set | `$XDG_CACHE_HOME/physiotrack/weights` |
-| Linux (default) | `~/.cache/physiotrack/weights` |
-| macOS | `~/Library/Caches/physiotrack/weights` |
-| Windows | `%LOCALAPPDATA%\physiotrack\weights` |
+| `$PYSEN2SEM_HOME` set | `$PYSEN2SEM_HOME/weights` |
+| `$XDG_CACHE_HOME` set | `$XDG_CACHE_HOME/pysen2sem/weights` |
+| Linux (default) | `~/.cache/pysen2sem/weights` |
+| macOS | `~/Library/Caches/pysen2sem/weights` |
+| Windows | `%LOCALAPPDATA%\pysen2sem\weights` |
 
 ```bash
-export PHYSIOTRACK_HOME=/shared/physiotrack   # share one cache across envs or containers
+export PYSEN2SEM_HOME=/shared/pysen2sem   # share one cache across envs or containers
 ```
 
+A cache from before the rename is reused: `PHYSIOTRACK_HOME` is still read when
+`PYSEN2SEM_HOME` is not set, and an existing `physiotrack` cache directory is kept as
+long as no `pysen2sem` directory exists next to it.
+
 > **Upgrading from before 1.1?** Older versions downloaded into the package directory. Run
-> `python -c "import physiotrack; physiotrack.migrate_weight_cache()"` once to move existing
+> `python -c "import pysen2sem; pysen2sem.migrate_weight_cache()"` once to move existing
 > checkpoints into the cache instead of re-downloading them. Add `dry_run=True` to preview.
 
 > **Conda development:** `conda env create -f environment-dev.yml`, activate
-> `physiotrack-dev`, install the appropriate PyTorch build, then run
+> `pysen2sem-dev`, install the appropriate PyTorch build, then run
 > `python -m pip install -e ".[test,docs]"`. PyTorch stays a separate step because
 > CPU/CUDA/ROCm selection is machine-specific.
 
 > **Video codecs:** The `Video` pipeline tries H.264 first and falls back to MPEG-4 with a
 > warning. If neither encoder is available, install an OpenCV build with the codecs your
-> platform requires. See the [complete installation guide](https://tharindu326.github.io/physiotrack/getting-started/installation/).
+> platform requires. See the [complete installation guide](https://multimodal-sensing-lab.github.io/pysen2sem/getting-started/installation/).
 
 ### Testing
 
@@ -337,17 +384,17 @@ silently and leave the strongest correctness claim unverified.
 
 ```python
 import cv2
-import physiotrack as pt
+import pysen2sem as s2s
 
 frame = cv2.imread("examples/face_detection/data/selfie/two_person_selfie.jpg")
 
 # Detect people
-det    = pt.Detection.Person(conf=0.25, device=0)
+det    = s2s.Detection.Person(conf=0.25, device=0)
 result = det.predict(frame)          # -> Result
 cv2.imwrite("out.png", result.plot())
 
 # Whole-body 2D pose (auto-detects people if no boxes given)
-pose   = pt.Pose.Person()
+pose   = s2s.Pose.Person()
 people = pose.predict(frame)
 wrist  = people[0].keypoints.by_name("left_wrist")
 print(wrist.x, wrist.y, wrist.confidence)
@@ -359,15 +406,15 @@ Runnable face examples with bundled synthetic media:
 python examples/face_detection/detect_faces.py
 python examples/face_detection/compare_cpu_gpu.py  # requires CUDA
 python examples/face_tracking/track_faces.py
-python examples/face_analysis/analyze_image.py    # needs pip install "physiotrack[face]"
+python examples/face_analysis/analyze_image.py    # needs pip install "pysen2sem[face]"
 python examples/face_analysis/analyze_video.py
 python examples/vr_detection/detect_vr_people.py
 ```
 
 They save annotated images/video plus CSV and JSON records. The
-[face examples guide](https://tharindu326.github.io/physiotrack/guides/face-examples/)
+[face examples guide](https://multimodal-sensing-lab.github.io/pysen2sem/guides/face-examples/)
 explains the face outputs, while the
-[detection guide](https://tharindu326.github.io/physiotrack/guides/detection/)
+[detection guide](https://multimodal-sensing-lab.github.io/pysen2sem/guides/detection/)
 distinguishes VR-head, VR-person, and generic-person boxes.
 
 ---
@@ -375,44 +422,44 @@ distinguishes VR-head, VR-person, and generic-person boxes.
 ## The Unified API
 
 Everything user-facing is reached through one flat, predictable hierarchy. Import the entry
-points from the top-level `physiotrack` package (or a named subsystem); you never need to reach
+points from the top-level `pysen2sem` package (or a named subsystem); you never need to reach
 into internal module paths:
 
 ```text
-physiotrack ─┬─ Detection.Person() / .VR() / .VRStudent() / .Custom()
-             ├─ Pose.Person() / .VRStudent() / .Custom()
-             ├─ Pose3D(...) · canonicalize_pose(...) · PoseCanonicalizer
-             ├─ Segmentation.Person() / .VRHead() / .BodyPart() / .Face() / .Custom()
-             ├─ Depth.DepthAnythingV2Small() / Base() / Large() / .ZipDepth() / .ZipDepthNPU() / .Custom()
-             ├─ Face · VRFace                           # face detectors
-             ├─ FaceOrientation · FaceLandmarks · FaceExpression · GazeEstimator ·
-             │  FaceQuality · FaceRegions
-             │                                          # face stages: stage(frame, faces)
-             ├─ Tracker(config=TrackerConfig(...))
-             ├─ Video(...)                              # end-to-end pipeline orchestrator
-             ├─ Models.<Task>.<Backend>.<Variant>       # model registry (auto-download)
-             └─ Result · DepthResult · TrackResult      # returned by every predictor
-                          ↳ .boxes · .keypoints · .seg_map · .names · .plot() · .to_dict()
+pysen2sem ─┬─ Detection.Person() / .VR() / .VRStudent() / .Custom()
+           ├─ Pose.Person() / .VRStudent() / .Custom()
+           ├─ Pose3D(...) · canonicalize_pose(...) · PoseCanonicalizer
+           ├─ Segmentation.Person() / .VRHead() / .BodyPart() / .Face() / .Custom()
+           ├─ Depth.DepthAnythingV2Small() / Base() / Large() / .ZipDepth() / .ZipDepthNPU() / .Custom()
+           ├─ Face · VRFace                           # face detectors
+           ├─ FaceOrientation · FaceLandmarks · FaceExpression · GazeEstimator ·
+           │  FaceQuality · FaceRegions
+           │                                          # face stages: stage(frame, faces)
+           ├─ Tracker(config=TrackerConfig(...))
+           ├─ Video(...)                              # end-to-end pipeline orchestrator
+           ├─ Models.<Task>.<Backend>.<Variant>       # model registry (auto-download)
+           └─ Result · DepthResult · TrackResult      # returned by every predictor
+                        ↳ .boxes · .keypoints · .seg_map · .names · .plot() · .to_dict()
 
-physiotrack.signals ─┬─ compute (plotter-free, use directly):
-                     │    joint_angles() · compute_rom_angles() · motion features · respiration_from_motion()
-                     │    rPPG: POS/CHROM/LGI/OMIT · HeartRateEstimator · bvp_to_hr · bvp_snr
-                     │    pulse analysis: bvp_to_rri · correct_rr_artifacts · compute_hrv · respiration_from_pulse/rri
-                     │    face: eye_aspect_ratio · mouth_aspect_ratio · iris_position ·
-                     │          detect_blinks · blink_rate · mouth_movement ·
-                     │          face_feature_sequence · face_window_summary
-                     │    filters · agreement metrics (Pearson, RMSE, DTW, hrv_errors, …)
-                     └─ overlays (optional, wrap the compute above):
-                          JointAnglePlotter · RPPGPlotter · HeartRatePlotter · HRVPlotter · RespirationPlotter · KeypointMotionPlotter · RealTimePlotter
-physiotrack.pose    ── keypoint name maps (COCO_WHOLEBODY_NAMES, HUMAN26M_NAMES)
-physiotrack.face    ── drawing helpers (draw_axis, plot_pose_cube)
+pysen2sem.signals ─┬─ compute (plotter-free, use directly):
+                   │    joint_angles() · compute_rom_angles() · motion features · respiration_from_motion()
+                   │    rPPG: POS/CHROM/LGI/OMIT · HeartRateEstimator · bvp_to_hr · bvp_snr
+                   │    pulse analysis: bvp_to_rri · correct_rr_artifacts · compute_hrv · respiration_from_pulse/rri
+                   │    face: eye_aspect_ratio · mouth_aspect_ratio · iris_position ·
+                   │          detect_blinks · blink_rate · mouth_movement ·
+                   │          face_feature_sequence · face_window_summary
+                   │    filters · agreement metrics (Pearson, RMSE, DTW, hrv_errors, …)
+                   └─ overlays (optional, wrap the compute above):
+                        JointAnglePlotter · RPPGPlotter · HeartRatePlotter · HRVPlotter · RespirationPlotter · KeypointMotionPlotter · RealTimePlotter
+pysen2sem.pose    ── keypoint name maps (COCO_WHOLEBODY_NAMES, HUMAN26M_NAMES)
+pysen2sem.face    ── drawing helpers (draw_axis, plot_pose_cube)
 ```
 
 Every image predictor (`Detection`, `Pose`, `Segmentation`, `Depth`, `Face`) follows the
 **same pattern** (modeled on Ultralytics / MediaPipe / scikit-learn):
 
 ```python
-model  = pt.Detection.Person(conf=0.25, iou=0.45, device=0)   # 1. configure the MODEL
+model  = s2s.Detection.Person(conf=0.25, iou=0.45, device=0)   # 1. configure the MODEL
 result = model.predict(image)                                 # 2. predict  (or: model(image))
 data   = result.boxes                                         # 3. read structured data
 frame  = result.plot()                                        # 4. draw the overlay
@@ -435,7 +482,7 @@ Three rules make the whole library predictable:
 <summary><b>Detection</b></summary>
 
 ```python
-from physiotrack import Detection, Models
+from pysen2sem import Detection, Models
 
 det = Detection.Person()                       # also .VR() .VRStudent()
 result = det.predict(image)
@@ -451,7 +498,7 @@ det = Detection.Custom(model=Models.Detection.YOLO.VR.m_vr)   # custom weights
 <summary><b>Pose estimation (2D)</b></summary>
 
 ```python
-from physiotrack import Pose, Models
+from pysen2sem import Pose, Models
 
 pose = Pose.Person()                           # or Pose.VRStudent(), Pose.Custom(model=...)
 result = pose.predict(image)                   # auto-detects people if no boxes given
@@ -473,7 +520,7 @@ pose = Pose.Custom(model=Models.Pose.ViTPose.WholeBody.l_wholebody)
 <summary><b>Pose 3D &amp; canonicalization</b></summary>
 
 ```python
-from physiotrack import Models, Pose, Pose3D, Video, canonicalize_pose
+from pysen2sem import Models, Pose, Pose3D, Video, canonicalize_pose
 
 results = Video(source="clip.mp4", pose=Pose.Person()).run()   # 2D pass
 
@@ -500,8 +547,8 @@ canonical = canonicalize_pose(                                 # learned 3DPCNet
 <summary><b>Segmentation, Depth, Face</b></summary>
 
 ```python
-import physiotrack as pt
-from physiotrack import Segmentation, Depth, VRFace, FaceOrientation, Models
+import pysen2sem as s2s
+from pysen2sem import Segmentation, Depth, VRFace, FaceOrientation, Models
 
 seg = Segmentation.Person()
 seg_map = seg.predict(image).seg_map           # (H, W) class map
@@ -522,11 +569,11 @@ faces = FaceOrientation(model=Models.Face.Orientation.VR)(image, faces)
 for face in faces:
     print(face.orientation)                    # {"yaw": .., "pitch": .., "roll": ..}
 
-# More face stages (pip install "physiotrack[face]"); each adds one field per face.
-faces = pt.FaceLandmarks()(image, faces)       # .keypoints: 478-point face mesh
-faces = pt.FaceExpression()(image, faces)      # .expression: label, confidence, scores
-faces = pt.GazeEstimator()(image, faces)       # .gaze: 3D direction, yaw, pitch
-pt.signals.eye_aspect_ratio(faces[0])          # {'left': .., 'right': .., 'mean': ..}
+# More face stages (pip install "pysen2sem[face]"); each adds one field per face.
+faces = s2s.FaceLandmarks()(image, faces)       # .keypoints: 478-point face mesh
+faces = s2s.FaceExpression()(image, faces)      # .expression: label, confidence, scores
+faces = s2s.GazeEstimator()(image, faces)       # .gaze: 3D direction, yaw, pitch
+s2s.signals.eye_aspect_ratio(faces[0])          # {'left': .., 'right': .., 'mean': ..}
 ```
 </details>
 
@@ -536,8 +583,8 @@ pt.signals.eye_aspect_ratio(faces[0])          # {'left': .., 'right': .., 'mean
 The computation is **plotter-free** — use it directly; the overlay is an optional wrapper.
 
 ```python
-from physiotrack.signals import POS, bvp_to_hr, bandpass_filter
-from physiotrack.signals import FaceSkinExtractor, HeartRateEstimator
+from pysen2sem.signals import POS, bvp_to_hr, bandpass_filter
+from pysen2sem.signals import FaceSkinExtractor, HeartRateEstimator
 
 # Low level: one rPPG method on an RGB skin trace, shape (3, N) with rows R, G, B
 bvp   = POS(fps=30).apply(rgb_trace)            # blood-volume-pulse candidate
@@ -557,7 +604,7 @@ print(est.hrv())                                 # {RMSSD, SDNN, pNN50, SD1, SD2
 print(est.respiration_rate())                    # breaths/min (RIAV; use "rsa" for RSA)
 
 # Or step through the pulse-analysis chain explicitly:
-from physiotrack.signals import bvp_to_rri, correct_rr_artifacts, compute_hrv
+from pysen2sem.signals import bvp_to_rri, correct_rr_artifacts, compute_hrv
 rri_ms, _   = bvp_to_rri(clean, fps=30)          # RR / inter-beat intervals (ms)
 rri_ms, _   = correct_rr_artifacts(rri_ms)       # Lipponen-Tarvainen (2019) beat correction
 hrv         = compute_hrv(rri_ms)                # time + frequency + non-linear HRV
@@ -595,10 +642,10 @@ Two kinds of angle, both derived from pose keypoints:
 The measurement is **plotter-free** — run it straight on pose keypoints:
 
 ```python
-import physiotrack as pt
-from physiotrack.signals import joint_angles, compute_rom_angles, JointAnglePlotter
+import pysen2sem as s2s
+from pysen2sem.signals import joint_angles, compute_rom_angles, JointAnglePlotter
 
-det = pt.Pose.Person().predict(frame).to_dict()["instances"]
+det = s2s.Pose.Person().predict(frame).to_dict()["instances"]
 kps = det[0]["keypoints"]   # list of {"id", "x", "y", "confidence"} for one person
 joint_angles(kps)        # {'leftElbow': 152, 'leftKnee': 174, ...}   interior angles
 compute_rom_angles(kps)  # {'leftHipFlexion': 12, 'leftHipAbduction': 34, ...}  clinical ROM
@@ -619,7 +666,7 @@ grid but hides the skeleton canvas. The angle/ROM grids and skeleton stack toget
 <summary><b>Tracking &amp; full video pipeline</b></summary>
 
 ```python
-from physiotrack import Tracker, TrackerConfig, Video, Pose, Detection, Models
+from pysen2sem import Tracker, TrackerConfig, Video, Pose, Detection, Models
 
 tracker = Tracker(config=TrackerConfig(tracker="ocsort", classes=[0]))
 
@@ -666,7 +713,7 @@ Video(
 All weights are addressed through the `Models` registry and auto-downloaded on first use:
 
 ```python
-from physiotrack import Models
+from pysen2sem import Models
 
 Models.Detection.YOLO.FACE.m_face           # YOLO face detector
 Models.Detection.RTDETR.PERSON.x_person     # RT-DETR person detector
@@ -734,12 +781,13 @@ hand-parsed.
 
 ## Scope & Limitations
 
-**PhysioTrack is research software. It is not a medical device**, has not been evaluated by
+**PySen2Sem is research software. It is not a medical device**, has not been evaluated by
 any regulatory body, and must not be used for diagnosis, screening, triage, or treatment
 decisions. Read the following before relying on any number it produces.
 
 **Input.** Monocular **RGB** video only. There is no RGB-D, infrared, or thermal capture
-path; depth is *estimated* from colour frames, not sensed.
+path; depth is *estimated* from colour frames, not sensed. Other modalities are planned
+(see [Scope and direction](#scope-and-direction)) and are not part of this release.
 
 **Heart rate (rPPG).** Requires adequate, stable lighting, visible facial skin, and limited
 subject motion. Accuracy degrades with motion, illumination change, video compression, and
@@ -750,7 +798,7 @@ regardless of signal quality.
 **HRV is not validated.** Heart-rate variability is far more demanding than heart rate: the
 heart rate is a spectral peak and tolerates a mis-detected beat, whereas every HRV index is
 built from the intervals *between* beats, so one missed or spurious beat distorts it. The
-frequency-domain indices need **at least 60 s** of clean pulse. PhysioTrack computes HRV and
+frequency-domain indices need **at least 60 s** of clean pulse. PySen2Sem computes HRV and
 warns when the beat-derived rate disagrees with the spectral rate, but **we make no accuracy
 claim for HRV** — treat it as exploratory until validated against a contact reference on your
 own data.
@@ -782,7 +830,7 @@ responsibility of the deploying party.
 ## Project Layout
 
 ```
-src/physiotrack/
+src/pysen2sem/
 ├── capture/        # Video orchestrator (end-to-end pipeline)
 ├── detect/         # Detection
 ├── pose/           # Pose 2D, Pose3D, canonicalizer, evaluation
@@ -798,15 +846,15 @@ src/physiotrack/
 └── models.py       # Models registry + Hugging Face auto-download
 ```
 
-See [`examples/`](examples/) for runnable scripts covering each subsystem, and
-[`docs/paper/API_REDESIGN.md`](https://github.com/tharindu326/physiotrack/blob/main/docs/paper/API_REDESIGN.md)
-for the full public-API specification.
+See [`examples/`](examples/) for runnable scripts covering each subsystem, and the
+[API reference](https://multimodal-sensing-lab.github.io/pysen2sem/api/) for the full
+public API.
 
 ---
 
 ## Citations
 
-If you use Physiotrack in your research, please cite the relevant papers:
+If you use PySen2Sem in your research, please cite the relevant papers:
 
 ```bibtex
 @inproceedings{ekanayake2025evaluating,
@@ -852,22 +900,12 @@ If you use Physiotrack in your research, please cite the relevant papers:
 
 ## Contributing
 
-Physiotrack is an open-source project and welcomes contributions: new models, documentation,
+PySen2Sem is an open-source project and welcomes contributions: new models, documentation,
 bug fixes, or examples. Start with [CONTRIBUTING.md](CONTRIBUTING.md), which covers the
 development setup, the Conventional Commits our releases are generated from, the
 Google-style docstring convention the documentation is built from, and the code standards.
 Then open an issue or pull request on
-[GitHub](https://github.com/tharindu326/physiotrack).
-
-<div align="center">
-
-[![Physiotrack contributors](https://contrib.rocks/image?repo=tharindu326/physiotrack)](https://github.com/tharindu326/physiotrack/graphs/contributors)
-
-</div>
-
-Every avatar is someone who has contributed code, documentation, or fixes — the grid updates
-itself from the GitHub API. If your name or avatar looks wrong, a commit used a different git
-identity; add yourself to [`.mailmap`](.mailmap) and it will be consolidated everywhere.
+[GitHub](https://github.com/Multimodal-Sensing-Lab/pysen2sem).
 
 ### Reproducing the published numbers
 
@@ -892,15 +930,27 @@ Licensed under the **GNU General Public License v3.0**. See the [LICENSE](LICENS
 
 ---
 
-## Authors
+## Team and contributors
 
-**Developed by**
-- M.Sc. Tharindu Ekanayake
-- D.Sc. (Tech) Constantino Álvarez Casado *(PI)*
+PySen2Sem is developed at the **Multimodal Sensing Lab (MMSLab)**, Center for Machine
+Vision and Signal Analysis (CMVS), University of Oulu, Finland.
 
-**Affiliation**
-Multimodal Sensing Lab (MMSLab) · Center for Machine Vision and Signal Processing (CMVS) ·
-University of Oulu, Finland
+| | Role | GitHub |
+|---|---|---|
+| **Tharindu Ekanayake**, M.Sc. | Creator and lead developer of Physiotrack, the core of the framework | [@tharindu326](https://github.com/tharindu326) |
+| **Constantino Álvarez Casado**, D.Sc. (Tech) | Principal investigator, developer | [@Arritmic](https://github.com/Arritmic) |
+| **Muhannad Mahdi** | Face analysis module and its validation | [@Muhannad-25](https://github.com/Muhannad-25) |
+
+<div align="center">
+
+[![PySen2Sem contributors](https://contrib.rocks/image?repo=Multimodal-Sensing-Lab/pysen2sem)](https://github.com/Multimodal-Sensing-Lab/pysen2sem/graphs/contributors)
+
+</div>
+
+The grid above is generated from the commit history and updates itself, so everybody who
+contributes code, documentation or fixes appears in it. If your name or avatar looks
+wrong, a commit used a different git identity. Add yourself to [`.mailmap`](.mailmap) and
+it will be consolidated.
 
 ### Acknowledgments
 
@@ -913,6 +963,6 @@ CSC (IT Center for Science, Finland) for computational resources.
 
 <div align="center">
 
-**Repository:** [github.com/tharindu326/physiotrack](https://github.com/tharindu326/physiotrack)
+**Repository:** [github.com/Multimodal-Sensing-Lab/pysen2sem](https://github.com/Multimodal-Sensing-Lab/pysen2sem) · **Documentation:** [multimodal-sensing-lab.github.io/pysen2sem](https://multimodal-sensing-lab.github.io/pysen2sem/)
 
 </div>

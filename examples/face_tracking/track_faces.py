@@ -11,13 +11,13 @@ import argparse
 import csv
 from pathlib import Path
 
-import physiotrack as pt
+import pysen2sem as s2s
 
 
 EXAMPLE_DIR = Path(__file__).resolve().parent
 DEFAULT_INPUT = EXAMPLE_DIR / "data" / "students_face_tracking.mp4"
 DEFAULT_OUTPUT = EXAMPLE_DIR / "results"
-FACE_MODELS = pt.Models.Detection.YOLO.FACE
+FACE_MODELS = s2s.Models.Detection.YOLO.FACE
 
 
 def parse_args() -> argparse.Namespace:
@@ -84,20 +84,20 @@ def main() -> None:
     # Face detection + tracking is plain composition: the face detector supplies
     # the boxes and the tracker associates them over time. The Video pipeline
     # runs both, draws the overlays, and exports one Result per frame.
-    detector = pt.Face(
+    detector = s2s.Face(
         model=FACE_MODELS[args.model],
         conf=args.conf,
         iou=args.iou,
         device=args.device,
     )
-    tracker = pt.Tracker(pt.TrackerConfig(
+    tracker = s2s.Tracker(s2s.TrackerConfig(
         tracker_type=args.tracker,
         classes=[0],
         show_original_tracks=True,
         show_all_trails=True,
         enable_subject_lock=False,
     ))
-    video = pt.Video(
+    video = s2s.Video(
         source=input_path,
         detector=detector,
         tracker=tracker,

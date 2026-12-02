@@ -1,4 +1,4 @@
-from physiotrack import Pose, Video
+from pysen2sem import Pose, Video
 from pathlib import Path
 
 processor = Pose.VRStudent(verbose=False, device=0)

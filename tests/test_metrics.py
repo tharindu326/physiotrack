@@ -1,7 +1,7 @@
 """HR/rPPG metrics: SNR reference-HR behaviour and benchmarking."""
 import numpy as np
 
-from physiotrack.signals import bvp_to_hr, bvp_snr, benchmark_rppg_methods
+from pysen2sem.signals import bvp_to_hr, bvp_snr, benchmark_rppg_methods
 from _synth import synth_bvp, synth_rgb
 
 

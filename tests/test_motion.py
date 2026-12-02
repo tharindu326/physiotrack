@@ -7,15 +7,15 @@ import numpy as np
 import pandas as pd
 import pytest
 
-import physiotrack as pt
-from physiotrack.signals import (
+import pysen2sem as s2s
+from pysen2sem.signals import (
     extract_keypoint_sequence_2d, extract_keypoint_sequence_3d, add_pelvic_centroid,
     compute_all_joint_angles, joint_angles, compute_rom_angles,
     FACE_LANDMARK_TABLES, blink_rate, detect_blinks, eye_aspect_ratio,
     face_feature_sequence, face_window_summary, iris_position, mouth_aspect_ratio,
     mouth_movement,
 )
-from physiotrack.signals.motion.features import (
+from pysen2sem.signals.motion.features import (
     compute_joint_angle_2d, compute_joint_angle_3d,
 )
 
@@ -99,17 +99,17 @@ def test_joint_angles_and_dataframe_path_agree_in_degrees():
 
 def _right_angle_elbow_parts():
     """A right angle at the left elbow (COCO ids 5 shoulder, 7 elbow, 9 wrist)."""
-    import physiotrack as pt
+    import pysen2sem as s2s
 
     dicts = [
         {"id": 5, "x": 0.0, "y": 0.0, "confidence": 1.0},
         {"id": 7, "x": 1.0, "y": 0.0, "confidence": 1.0},
         {"id": 9, "x": 1.0, "y": 1.0, "confidence": 1.0},
     ]
-    keypoints = pt.Keypoints(dicts, "COCO")
-    instance = pt.Instance(id=1, box=np.array([0, 0, 10, 10], np.float32),
+    keypoints = s2s.Keypoints(dicts, "COCO")
+    instance = s2s.Instance(id=1, box=np.array([0, 0, 10, 10], np.float32),
                            keypoints=keypoints)
-    result = pt.Result(orig_img=np.zeros((32, 32, 3), np.uint8), instances=[instance],
+    result = s2s.Result(orig_img=np.zeros((32, 32, 3), np.uint8), instances=[instance],
                        task="pose", architecture="COCO")
     return dicts, keypoints, instance, result
 
@@ -122,10 +122,10 @@ def test_joint_angles_accepts_result_objects_and_dicts_alike():
 
 
 def test_joint_angles_rejects_ambiguous_multi_instance_result():
-    import physiotrack as pt
+    import pysen2sem as s2s
 
     _, _, instance, _ = _right_angle_elbow_parts()
-    two = pt.Result(orig_img=np.zeros((32, 32, 3), np.uint8),
+    two = s2s.Result(orig_img=np.zeros((32, 32, 3), np.uint8),
                     instances=[instance, instance], task="pose", architecture="COCO")
     # Choosing a subject implicitly is exactly the class of bug this guards against.
     with pytest.raises(ValueError, match="one subject"):
@@ -190,7 +190,7 @@ def _face_points(layout, eye_open=2.0, mouth=(3.0, 5.0), iris=(6.5, 1.0), angle=
 
 
 def _mesh(layout="FACEMESH", **kwargs):
-    return pt.Keypoints(_face_points(layout, **kwargs), layout)
+    return s2s.Keypoints(_face_points(layout, **kwargs), layout)
 
 
 class TestFaceGeometry:
@@ -219,7 +219,7 @@ class TestFaceGeometry:
         # EyeOpenness / MouthOpenness / GazeDescriptor gave on the same points.
         fixture = json.loads((DATA / "facemesh_selfie.json").read_text(encoding="utf-8"))
         for face in fixture["faces"]:
-            mesh = pt.Keypoints([{"id": i, "x": x, "y": y}
+            mesh = s2s.Keypoints([{"id": i, "x": x, "y": y}
                                  for i, (x, y) in enumerate(face["points"])], "FACEMESH")
             expected = face["expected"]
             ear, iris = eye_aspect_ratio(mesh), iris_position(mesh)
@@ -230,13 +230,13 @@ class TestFaceGeometry:
             assert iris["y"] == pytest.approx(expected["iris_y"], abs=1e-12)
 
     def test_instances_results_and_dicts_are_accepted(self):
-        face = pt.Instance(keypoints=_mesh())
-        one = pt.Result(orig_img=None, task="face", instances=[face])
+        face = s2s.Instance(keypoints=_mesh())
+        one = s2s.Result(orig_img=None, task="face", instances=[face])
         dicts = _face_points("FACEMESH")
         assert eye_aspect_ratio(face) == eye_aspect_ratio(one) == \
             eye_aspect_ratio(dicts, layout="FACEMESH")
-        assert eye_aspect_ratio(pt.Instance()) == {"left": None, "right": None, "mean": None}
-        assert mouth_aspect_ratio(pt.Instance()) is None
+        assert eye_aspect_ratio(s2s.Instance()) == {"left": None, "right": None, "mean": None}
+        assert mouth_aspect_ratio(s2s.Instance()) is None
 
     def test_layout_errors_are_explicit(self):
         dicts = _face_points("FACEMESH")
@@ -248,8 +248,8 @@ class TestFaceGeometry:
             eye_aspect_ratio(dicts, layout="COCO")
         with pytest.raises(ValueError, match="no iris points"):
             iris_position(_mesh("WHOLEBODY"))
-        two = pt.Result(orig_img=None, task="face",
-                        instances=[pt.Instance(keypoints=_mesh())] * 2)
+        two = s2s.Result(orig_img=None, task="face",
+                        instances=[s2s.Instance(keypoints=_mesh())] * 2)
         with pytest.raises(ValueError, match="one face"):
             eye_aspect_ratio(two)
 
@@ -278,18 +278,18 @@ def _run(ears, fps=30.0, ids=(1,), times=None, mars=None, yaws=None, expressions
                 continue
             mar = mars[index] if mars is not None else 0.1
             mesh = None if ear is None else _mesh(eye_open=5.0 * ear, mouth=(0.0, 40.0 * mar))
-            faces.append(pt.Instance(
+            faces.append(s2s.Instance(
                 id=face_id, box=np.array([0, 0, 50, 50], np.float32), keypoints=mesh,
                 orientation={"yaw": yaws[index] if yaws is not None else 1.0,
                              "pitch": 2.0, "roll": 3.0},
                 expression=({"label": expressions[index], "confidence": 1.0, "scores": {}}
                             if expressions is not None else None)))
-        meta = pt.ResultMeta(frame_index=index, timestamp=float(t))
-        frames.append(pt.FrameResult(
-            result=pt.Result(orig_img=None, instances=[], task="track", meta=meta),
-            faces=pt.Result(orig_img=None, instances=faces, task="face",
+        meta = s2s.ResultMeta(frame_index=index, timestamp=float(t))
+        frames.append(s2s.FrameResult(
+            result=s2s.Result(orig_img=None, instances=[], task="track", meta=meta),
+            faces=s2s.Result(orig_img=None, instances=faces, task="face",
                             architecture="FACEMESH")))
-    return pt.VideoResults(frames)
+    return s2s.VideoResults(frames)
 
 
 # A scenario run through the thesis-branch BlinkDetector / MouthMovement /

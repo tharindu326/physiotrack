@@ -1,6 +1,6 @@
 # Face detection example
 
-This example runs the general-purpose [`physiotrack.Face`](../../docs/guides/face.md)
+This example runs the general-purpose [`pysen2sem.Face`](../../docs/guides/face.md)
 detector over the bundled selfie, point-of-view, crowd, and VR scenes. Every saved
 image includes a corner panel with the number of faces, the exact model weights and
 the requested device.
@@ -51,7 +51,7 @@ results/
 
 `summary.csv` is convenient for a spreadsheet: it records the image, its dimensions,
 the face count and a confidence summary. Each prediction JSON is the image's
-serialized `Result` and reloads with `pt.Result.from_dict`; its `instances` list holds
+serialized `Result` and reloads with `s2s.Result.from_dict`; its `instances` list holds
 one `box`, `confidence`, `cls` and `cls_name` record per detected face.
 
 See the [documentation walkthrough](../../docs/guides/face-examples.md) for the
@@ -75,7 +75,7 @@ performance claims.
 
 The four images in [`data/`](data/) are synthetic visuals generated with
 [Google Gemini](https://gemini.google.com/) using **Nano Banana 2** (the
-**Gemini 3.1 Flash Image** model) on **August 13, 2026**. PhysioTrack includes them
+**Gemini 3.1 Flash Image** model) on **August 13, 2026**. PySen2Sem includes them
 for open scientific research, software evaluation, testing, and documentation; they
 are not a real-person or biometric dataset.
 

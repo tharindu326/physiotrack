@@ -12,9 +12,9 @@ tested without the weights.
 import numpy as np
 import pytest
 
-from physiotrack import CanonicalView, Pose3DResult
-from physiotrack.pose.pose3D import Pose3D, _as_coco17_sequence
-from physiotrack.pose.utils import coco17_to_h36m, coco17_to_halpe26
+from pysen2sem import CanonicalView, Pose3DResult
+from pysen2sem.pose.pose3D import Pose3D, _as_coco17_sequence
+from pysen2sem.pose.utils import coco17_to_h36m, coco17_to_halpe26
 
 
 def coco_sequence(frames=40, seed=0):
@@ -115,7 +115,7 @@ class TestConverters:
     def test_halpe_conversion_is_consistent_with_the_backend_mapping(self):
         # The synthesised Halpe joints must land where MotionBERT's own halpe2h36m
         # expects them, or every lifted pose is silently wrong.
-        from physiotrack.modules.MotionBERT.utils.dataloader import halpe2h36m
+        from pysen2sem.modules.MotionBERT.utils.dataloader import halpe2h36m
 
         kp = coco_sequence(10)
         h36m = halpe2h36m(coco17_to_halpe26(kp))
@@ -181,7 +181,7 @@ class TestPredictContract:
         assert make_lifter("MotionBERT").predict(coco_sequence(20), fps=30) is not None
 
     def test_canonical_view_is_recorded_on_the_result(self):
-        from physiotrack import Models
+        from pysen2sem import Models
 
         result = make_lifter().predict(
             coco_sequence(30), fps=30,
@@ -191,7 +191,7 @@ class TestPredictContract:
         assert result.to_dict()["view"] == "FRONT"
 
     def test_video_results_input_is_accepted(self):
-        from physiotrack import FrameResult, Result, ResultMeta, VideoResults
+        from pysen2sem import FrameResult, Result, ResultMeta, VideoResults
 
         kp = coco_sequence(12)
         frames = VideoResults(

@@ -19,15 +19,15 @@ import numpy as np
 import torch
 from scipy.optimize import linear_sum_assignment
 
-import physiotrack as pt
-from physiotrack.core.boxes import box_iou
-from physiotrack.core.overlay import draw_info_panel
-from physiotrack.core.predictor import load_image
+import pysen2sem as s2s
+from pysen2sem.core.boxes import box_iou
+from pysen2sem.core.overlay import draw_info_panel
+from pysen2sem.core.predictor import load_image
 
 EXAMPLE_DIR = Path(__file__).resolve().parent
 DEFAULT_INPUT = EXAMPLE_DIR / "data" / "pov" / "exercise_class_pov.jpg"
 DEFAULT_OUTPUT = EXAMPLE_DIR / "results" / "cpu_vs_gpu"
-FACE_MODELS = pt.Models.Detection.YOLO.FACE
+FACE_MODELS = s2s.Models.Detection.YOLO.FACE
 
 
 def parse_args() -> argparse.Namespace:
@@ -87,7 +87,7 @@ def main() -> None:
 
     runs, views = {}, []
     for name, device in (("cpu", "cpu"), ("gpu", 0)):
-        result, times = benchmark(pt.Face(model=model, device=device), image,
+        result, times = benchmark(s2s.Face(model=model, device=device), image,
                                   device != "cpu", args.warmup, args.repeats)
         mean = statistics.fmean(times)
         runs[name] = (result, {"mean_ms": mean, "median_ms": statistics.median(times),
@@ -104,7 +104,7 @@ def main() -> None:
         side_by_side, (round(side_by_side.shape[1] * height / side_by_side.shape[0]), height)))
 
     report = {
-        "model": pt.Models.path_of(model),
+        "model": s2s.Models.path_of(model),
         "timing": {name: stats for name, (_, stats) in runs.items()},
         "gpu_speedup": runs["cpu"][1]["mean_ms"] / runs["gpu"][1]["mean_ms"],
         "agreement": agreement(runs["cpu"][0], runs["gpu"][0], args.match_iou),

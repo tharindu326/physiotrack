@@ -1,20 +1,20 @@
 # Signals
 
-The `physiotrack.signals` subsystem turns pose, segmentation and video output into
+The `pysen2sem.signals` subsystem turns pose, segmentation and video output into
 **interpretable human-state signals**: a contactless heart rate from facial skin (rPPG),
 keypoint motion features, anatomical joint angles and clinical range-of-motion (ROM), plus
 the supporting DSP — filters, normalizers and signal-agreement metrics.
 
 Everything is **plotter-free at the core**: the measurement functions return plain numbers,
-NumPy arrays or DataFrames, and the live [`RPPGPlotter`][physiotrack.signals.RPPGPlotter],
-[`HeartRatePlotter`][physiotrack.signals.HeartRatePlotter] and
-[`JointAnglePlotter`][physiotrack.signals.JointAnglePlotter] overlays are thin, optional
+NumPy arrays or DataFrames, and the live [`RPPGPlotter`][pysen2sem.signals.RPPGPlotter],
+[`HeartRatePlotter`][pysen2sem.signals.HeartRatePlotter] and
+[`JointAnglePlotter`][pysen2sem.signals.JointAnglePlotter] overlays are thin, optional
 wrappers you can drop onto any video frame.
 
 Import from the subsystem namespace:
 
 ```python
-from physiotrack.signals import (
+from pysen2sem.signals import (
     POS, HeartRateEstimator, FaceSkinExtractor, bvp_to_hr,   # rPPG
     joint_angles, compute_rom_angles, extract_keypoints_sequence,  # motion / ROM
     bandpass_filter, z_score_normalize, compute_plv,          # DSP / metrics
@@ -25,20 +25,20 @@ from physiotrack.signals import (
 
 | Area | Key API | Output | Guide section |
 | --- | --- | --- | --- |
-| rPPG extraction | [`POS`][physiotrack.signals.POS], `CHROM`, `LGI`, `OMIT` | BVP from an RGB skin trace `(3, N)` | [rPPG / Heart Rate](#rppg-heart-rate) |
-| Skin ROI | [`FaceSkinExtractor`][physiotrack.signals.FaceSkinExtractor] | SegFace skin mask + canvases | [rPPG / Heart Rate](#rppg-heart-rate) |
-| HR / SNR | [`HeartRateEstimator`][physiotrack.signals.HeartRateEstimator], [`bvp_to_hr`][physiotrack.signals.bvp_to_hr], [`bvp_snr`][physiotrack.signals.bvp_snr] | bpm, dB | [rPPG / Heart Rate](#rppg-heart-rate) |
-| HR / rPPG overlays | [`RPPGPlotter`][physiotrack.signals.RPPGPlotter], [`HeartRatePlotter`][physiotrack.signals.HeartRatePlotter] | on-frame panels | [rPPG / Heart Rate](#rppg-heart-rate) |
-| RR intervals | [`bvp_to_rri`][physiotrack.signals.bvp_to_rri], [`correct_rr_artifacts`][physiotrack.signals.correct_rr_artifacts] | inter-beat intervals (ms) | [Heart-Rate Variability](#heart-rate-variability-hrv) |
-| HRV | [`compute_hrv`][physiotrack.signals.compute_hrv], [`hrv_time`][physiotrack.signals.hrv_time], `hrv_frequency`, `hrv_nonlinear` | RMSSD/SDNN/pNN50/SD1/SD2/LF-HF | [Heart-Rate Variability](#heart-rate-variability-hrv) |
-| Respiration | [`respiration_from_pulse`][physiotrack.signals.respiration_from_pulse], [`respiration_from_motion`][physiotrack.signals.respiration_from_motion] | breaths/min | [Respiration](#respiration) |
-| HRV / respiration overlays | [`HRVPlotter`][physiotrack.signals.HRVPlotter], [`RespirationPlotter`][physiotrack.signals.RespirationPlotter] | on-frame panels | [HRV](#heart-rate-variability-hrv) · [Respiration](#respiration) |
-| Keypoint sequences | [`extract_keypoints_sequence`][physiotrack.signals.extract_keypoints_sequence], centroids | pandas DataFrames | [Motion, Joint Angles & ROM](#motion-features-joint-angles-rom) |
-| Motion features | [`compute_all_motion_features`][physiotrack.signals.compute_all_motion_features] | velocity / accel / angles | [Motion, Joint Angles & ROM](#motion-features-joint-angles-rom) |
-| Joint angles | [`joint_angles`][physiotrack.signals.joint_angles], [`compute_all_joint_angles`][physiotrack.signals.compute_all_joint_angles] | angles (see the [units note](#warning-degrees-vs-radians)) | [Motion, Joint Angles & ROM](#motion-features-joint-angles-rom) |
-| Clinical ROM | [`compute_rom_angles`][physiotrack.signals.compute_rom_angles], [`JointAnglePlotter`][physiotrack.signals.JointAnglePlotter] | degrees + overlay | [Motion, Joint Angles & ROM](#motion-features-joint-angles-rom) |
-| Face geometry | [`eye_aspect_ratio`][physiotrack.signals.eye_aspect_ratio], [`mouth_aspect_ratio`][physiotrack.signals.mouth_aspect_ratio], [`iris_position`][physiotrack.signals.iris_position] | ratios per frame | [Face signals](#face-signals) |
-| Face over time | [`detect_blinks`][physiotrack.signals.detect_blinks], [`blink_rate`][physiotrack.signals.blink_rate], [`mouth_movement`][physiotrack.signals.mouth_movement], [`face_feature_sequence`][physiotrack.signals.face_feature_sequence], [`face_window_summary`][physiotrack.signals.face_window_summary] | events, rates, DataFrames | [Face signals](#face-signals) |
+| rPPG extraction | [`POS`][pysen2sem.signals.POS], `CHROM`, `LGI`, `OMIT` | BVP from an RGB skin trace `(3, N)` | [rPPG / Heart Rate](#rppg-heart-rate) |
+| Skin ROI | [`FaceSkinExtractor`][pysen2sem.signals.FaceSkinExtractor] | SegFace skin mask + canvases | [rPPG / Heart Rate](#rppg-heart-rate) |
+| HR / SNR | [`HeartRateEstimator`][pysen2sem.signals.HeartRateEstimator], [`bvp_to_hr`][pysen2sem.signals.bvp_to_hr], [`bvp_snr`][pysen2sem.signals.bvp_snr] | bpm, dB | [rPPG / Heart Rate](#rppg-heart-rate) |
+| HR / rPPG overlays | [`RPPGPlotter`][pysen2sem.signals.RPPGPlotter], [`HeartRatePlotter`][pysen2sem.signals.HeartRatePlotter] | on-frame panels | [rPPG / Heart Rate](#rppg-heart-rate) |
+| RR intervals | [`bvp_to_rri`][pysen2sem.signals.bvp_to_rri], [`correct_rr_artifacts`][pysen2sem.signals.correct_rr_artifacts] | inter-beat intervals (ms) | [Heart-Rate Variability](#heart-rate-variability-hrv) |
+| HRV | [`compute_hrv`][pysen2sem.signals.compute_hrv], [`hrv_time`][pysen2sem.signals.hrv_time], `hrv_frequency`, `hrv_nonlinear` | RMSSD/SDNN/pNN50/SD1/SD2/LF-HF | [Heart-Rate Variability](#heart-rate-variability-hrv) |
+| Respiration | [`respiration_from_pulse`][pysen2sem.signals.respiration_from_pulse], [`respiration_from_motion`][pysen2sem.signals.respiration_from_motion] | breaths/min | [Respiration](#respiration) |
+| HRV / respiration overlays | [`HRVPlotter`][pysen2sem.signals.HRVPlotter], [`RespirationPlotter`][pysen2sem.signals.RespirationPlotter] | on-frame panels | [HRV](#heart-rate-variability-hrv) · [Respiration](#respiration) |
+| Keypoint sequences | [`extract_keypoints_sequence`][pysen2sem.signals.extract_keypoints_sequence], centroids | pandas DataFrames | [Motion, Joint Angles & ROM](#motion-features-joint-angles-rom) |
+| Motion features | [`compute_all_motion_features`][pysen2sem.signals.compute_all_motion_features] | velocity / accel / angles | [Motion, Joint Angles & ROM](#motion-features-joint-angles-rom) |
+| Joint angles | [`joint_angles`][pysen2sem.signals.joint_angles], [`compute_all_joint_angles`][pysen2sem.signals.compute_all_joint_angles] | angles (see the [units note](#warning-degrees-vs-radians)) | [Motion, Joint Angles & ROM](#motion-features-joint-angles-rom) |
+| Clinical ROM | [`compute_rom_angles`][pysen2sem.signals.compute_rom_angles], [`JointAnglePlotter`][pysen2sem.signals.JointAnglePlotter] | degrees + overlay | [Motion, Joint Angles & ROM](#motion-features-joint-angles-rom) |
+| Face geometry | [`eye_aspect_ratio`][pysen2sem.signals.eye_aspect_ratio], [`mouth_aspect_ratio`][pysen2sem.signals.mouth_aspect_ratio], [`iris_position`][pysen2sem.signals.iris_position] | ratios per frame | [Face signals](#face-signals) |
+| Face over time | [`detect_blinks`][pysen2sem.signals.detect_blinks], [`blink_rate`][pysen2sem.signals.blink_rate], [`mouth_movement`][pysen2sem.signals.mouth_movement], [`face_feature_sequence`][pysen2sem.signals.face_feature_sequence], [`face_window_summary`][pysen2sem.signals.face_window_summary] | events, rates, DataFrames | [Face signals](#face-signals) |
 | Filters | `bandpass_filter`, `highpass_filter`, `notch_filter`, … | filtered arrays | [Filters & Normalization](#filters-normalization) |
 | Normalization | `z_score_normalize`, `min_max_normalize`, … | scaled series | [Filters & Normalization](#filters-normalization) |
 | Signal metrics | `compute_plv`, `calculate_pearson_correlation`, `compute_rmse`, `calculate_dtw_distance` | agreement scores | [Signal metrics](#signal-metrics) |
@@ -65,7 +65,7 @@ of shape `(3, N)` (rows ordered R, G, B). `.apply(trace)` returns the 1-D BVP.
 
 | Method | Class | Reference / idea |
 | --- | --- | --- |
-| POS | [`POS`][physiotrack.signals.POS] | Plane-Orthogonal-to-Skin (Wang et al., 2017) — the default |
+| POS | [`POS`][pysen2sem.signals.POS] | Plane-Orthogonal-to-Skin (Wang et al., 2017) — the default |
 | CHROM | `CHROM` | Chrominance-based (de Haan & Jeanne) |
 | LGI | `LGI` | Local Group Invariance |
 | OMIT | `OMIT` | Orthogonal Matrix Image Transformation |
@@ -76,7 +76,7 @@ When you already have an RGB skin trace, run a single method, band-pass it, and 
 off the Welch power-spectral-density peak:
 
 ```python
-from physiotrack.signals import POS, bandpass_filter, bvp_to_hr
+from pysen2sem.signals import POS, bandpass_filter, bvp_to_hr
 
 # rgb_trace: np.ndarray of shape (3, N) — rows R, G, B; one column per frame
 bvp = POS(fps=30).apply(rgb_trace)                 # blood-volume-pulse candidate
@@ -86,23 +86,23 @@ print(hr_bpm[-1])                                  # latest estimate
 ```
 
 !!! info "bvp_to_hr returns a per-window series"
-    [`bvp_to_hr`][physiotrack.signals.bvp_to_hr] returns `(hr_bpm, times)` — arrays of the
+    [`bvp_to_hr`][pysen2sem.signals.bvp_to_hr] returns `(hr_bpm, times)` — arrays of the
     per-window heart rate and the window-centre timestamps. For a single number take
     `hr_bpm[-1]`. Score a full HR series against a reference with
-    [`hr_errors`][physiotrack.signals.hr_errors] (MAE / RMSE / MAPE / Pearson) and quantify
-    pulse quality with the de Haan SNR via [`bvp_snr`][physiotrack.signals.bvp_snr].
+    [`hr_errors`][pysen2sem.signals.hr_errors] (MAE / RMSE / MAPE / Pearson) and quantify
+    pulse quality with the de Haan SNR via [`bvp_snr`][pysen2sem.signals.bvp_snr].
 
 ### High-level: streaming HeartRateEstimator
 
-[`HeartRateEstimator`][physiotrack.signals.HeartRateEstimator] wraps the whole flow in a
+[`HeartRateEstimator`][pysen2sem.signals.HeartRateEstimator] wraps the whole flow in a
 sliding window. Feed it frames plus a skin ROI (from
-[`FaceSkinExtractor`][physiotrack.signals.FaceSkinExtractor]) and read the smoothed HR / SNR
+[`FaceSkinExtractor`][pysen2sem.signals.FaceSkinExtractor]) and read the smoothed HR / SNR
 after each call. `FaceSkinExtractor` runs SegFace, which **detects faces itself** — no
 separate face detector or hard-coded ROI.
 
 ```python
 import cv2
-from physiotrack.signals import FaceSkinExtractor, HeartRateEstimator
+from pysen2sem.signals import FaceSkinExtractor, HeartRateEstimator
 
 fs = FaceSkinExtractor(device=0)                   # SegFace skin parsing
 est = HeartRateEstimator("POS", fps=30,            # POS / CHROM / LGI / OMIT
@@ -126,8 +126,8 @@ cap.release()
     - `est.push_rgb(r, g, b)` — feed one mean-RGB sample per frame when you do your own ROI.
 
 ??? note "One SegFace pass for both the ROI and a display canvas"
-    [`FaceSkinExtractor.analyze`][physiotrack.signals.FaceSkinExtractor] runs the segmenter
-    once and returns a [`FaceParsing`][physiotrack.signals.FaceParsing] named tuple with
+    [`FaceSkinExtractor.analyze`][pysen2sem.signals.FaceSkinExtractor] runs the segmenter
+    once and returns a [`FaceParsing`][pysen2sem.signals.FaceParsing] named tuple with
     everything derived from that single inference:
 
     ```python
@@ -146,14 +146,14 @@ cap.release()
 
 The heart rate is derived from the same BVP signal that the pulse trace shows, so **share one
 estimator** across both plotters and the rPPG is computed once per frame.
-[`RPPGPlotter`][physiotrack.signals.RPPGPlotter] draws the band-passed pulse trace;
-[`HeartRatePlotter`][physiotrack.signals.HeartRatePlotter] draws the waveform + bpm + SNR.
+[`RPPGPlotter`][pysen2sem.signals.RPPGPlotter] draws the band-passed pulse trace;
+[`HeartRatePlotter`][pysen2sem.signals.HeartRatePlotter] draws the waveform + bpm + SNR.
 
 === "Shared estimator (compute once)"
 
     ```python
     import cv2
-    from physiotrack.signals import (
+    from pysen2sem.signals import (
         FaceSkinExtractor, HeartRateEstimator, RPPGPlotter, HeartRatePlotter,
     )
 
@@ -182,7 +182,7 @@ estimator** across both plotters and the rPPG is computed once per frame.
 === "Standalone plotter (builds its own estimator)"
 
     ```python
-    from physiotrack.signals import HeartRatePlotter
+    from pysen2sem.signals import HeartRatePlotter
 
     hrp = HeartRatePlotter(method="POS", fps=30.0)   # owns a HeartRateEstimator
     for frame, skin_mask in stream:
@@ -209,25 +209,25 @@ BVP  ──▶  detect_pulse_peaks  ──▶  bvp_to_rri  ──▶  correct_rr
 (pulse)   systolic peaks          RR intervals (ms)   Lipponen–Tarvainen        HRV indices
 ```
 
-- [`bvp_to_rri`][physiotrack.signals.bvp_to_rri] turns the pulse into an RR-interval series;
-  [`detect_pulse_peaks`][physiotrack.signals.detect_pulse_peaks] exposes the peak detector.
-- [`find_rr_artifacts`][physiotrack.signals.find_rr_artifacts] /
-  [`correct_rr_artifacts`][physiotrack.signals.correct_rr_artifacts] clean ectopic/missed beats
+- [`bvp_to_rri`][pysen2sem.signals.bvp_to_rri] turns the pulse into an RR-interval series;
+  [`detect_pulse_peaks`][pysen2sem.signals.detect_pulse_peaks] exposes the peak detector.
+- [`find_rr_artifacts`][pysen2sem.signals.find_rr_artifacts] /
+  [`correct_rr_artifacts`][pysen2sem.signals.correct_rr_artifacts] clean ectopic/missed beats
   (Lipponen & Tarvainen, 2019) before analysis.
-- [`compute_hrv`][physiotrack.signals.compute_hrv] returns the indices across three domains —
-  [`hrv_time`][physiotrack.signals.hrv_time] (RMSSD, SDNN, pNN50, …),
-  [`hrv_frequency`][physiotrack.signals.hrv_frequency] (VLF/LF/HF power, LF/HF) and
-  [`hrv_nonlinear`][physiotrack.signals.hrv_nonlinear] (Poincaré SD1/SD2,
-  [`sample_entropy`][physiotrack.signals.sample_entropy] /
-  [`approximate_entropy`][physiotrack.signals.approximate_entropy]).
+- [`compute_hrv`][pysen2sem.signals.compute_hrv] returns the indices across three domains —
+  [`hrv_time`][pysen2sem.signals.hrv_time] (RMSSD, SDNN, pNN50, …),
+  [`hrv_frequency`][pysen2sem.signals.hrv_frequency] (VLF/LF/HF power, LF/HF) and
+  [`hrv_nonlinear`][pysen2sem.signals.hrv_nonlinear] (Poincaré SD1/SD2,
+  [`sample_entropy`][pysen2sem.signals.sample_entropy] /
+  [`approximate_entropy`][pysen2sem.signals.approximate_entropy]).
 - Validate a computed series against a reference with
-  [`hrv_errors`][physiotrack.signals.hrv_errors].
+  [`hrv_errors`][pysen2sem.signals.hrv_errors].
 
-The [`HeartRateEstimator`][physiotrack.signals.HeartRateEstimator] reads HRV off the **same
+The [`HeartRateEstimator`][pysen2sem.signals.HeartRateEstimator] reads HRV off the **same
 sliding window** it uses for HR — no extra buffering:
 
 ```python
-from physiotrack.signals import FaceSkinExtractor, HeartRateEstimator
+from pysen2sem.signals import FaceSkinExtractor, HeartRateEstimator
 
 fs  = FaceSkinExtractor(device=0)
 est = HeartRateEstimator("POS", fps=30, window_sec=60)   # HRV needs a LONG window
@@ -247,16 +247,16 @@ hrv = est.hrv()                       # {'RMSSD':…, 'SDNN':…, 'SD1':…, 'LF
     (RMSSD/SDNN in the hundreds of ms) — use `window_sec=60`, a steady front-facing subject,
     and good lighting. The math is numerically cross-checked against NeuroKit2.
 
-**Live overlay** — [`HRVPlotter`][physiotrack.signals.HRVPlotter] shares the estimator with the
+**Live overlay** — [`HRVPlotter`][pysen2sem.signals.HRVPlotter] shares the estimator with the
 HR/rPPG panels (one rPPG computation per frame) and renders the HRV grid:
 
 ```python
-from physiotrack.signals import HRVPlotter
+from pysen2sem.signals import HRVPlotter
 hrv_panel = HRVPlotter(estimator=est)          # share the same estimator
 frame = hrv_panel.attach_to_frame(frame, position="top_right")
 ```
 
-In the [`Video`][physiotrack.Video] pipeline, just pass `hrv=True` (see the
+In the [`Video`][pysen2sem.Video] pipeline, just pass `hrv=True` (see the
 [Video guide](video.md#vitals-rppg-heart-rate-hrv-respiration)).
 
 ---
@@ -268,12 +268,12 @@ footage shows:
 
 | Source | Function | From | Needs |
 | --- | --- | --- | --- |
-| Pulse amplitude (RIAV) | [`respiration_from_pulse`][physiotrack.signals.respiration_from_pulse] | rPPG BVP modulation | face/skin ROI |
-| RR variation (RSA) | [`respiration_from_rri`][physiotrack.signals.respiration_from_rri] | RR-interval series | face/skin ROI |
-| Shoulder / torso motion | [`respiration_from_motion`][physiotrack.signals.respiration_from_motion] | pose keypoints (shoulders 5/6) | pose (no face) |
+| Pulse amplitude (RIAV) | [`respiration_from_pulse`][pysen2sem.signals.respiration_from_pulse] | rPPG BVP modulation | face/skin ROI |
+| RR variation (RSA) | [`respiration_from_rri`][pysen2sem.signals.respiration_from_rri] | RR-interval series | face/skin ROI |
+| Shoulder / torso motion | [`respiration_from_motion`][pysen2sem.signals.respiration_from_motion] | pose keypoints (shoulders 5/6) | pose (no face) |
 
 All three read the dominant in-band frequency via
-[`respiration_rate_from_signal`][physiotrack.signals.respiration_rate_from_signal].
+[`respiration_rate_from_signal`][pysen2sem.signals.respiration_rate_from_signal].
 
 ```python
 # Pulse-derived (shares the rPPG estimator): RIAV amplitude or RSA
@@ -281,8 +281,8 @@ rr_pulse = est.respiration_rate("pulse")     # breaths/min
 rr_rsa   = est.respiration_rate("rsa")
 
 # Motion-derived: reuse the per-frame pose records (no face, no extra inference)
-from physiotrack.signals import respiration_from_motion
-records = pt.Video(source="in.mp4", pose=pt.Pose.Person()).run()   # VideoResults of frames
+from pysen2sem.signals import respiration_from_motion
+records = s2s.Video(source="in.mp4", pose=s2s.Pose.Person()).run()   # VideoResults of frames
 resp_wave, rr_motion = respiration_from_motion(records, original_fps=30.0)
 ```
 
@@ -291,8 +291,8 @@ resp_wave, rr_motion = respiration_from_motion(records, original_fps=30.0)
     far / masked (e.g. a **VR headset**) but the torso is visible → **motion**, which tracks
     the breathing rise-and-fall of the shoulders.
 
-**Live overlay** — [`RespirationPlotter`][physiotrack.signals.RespirationPlotter] (labelled
-`PULSE` or `MOTION`). In the [`Video`][physiotrack.Video] pipeline set `respiration=True` and
+**Live overlay** — [`RespirationPlotter`][pysen2sem.signals.RespirationPlotter] (labelled
+`PULSE` or `MOTION`). In the [`Video`][pysen2sem.Video] pipeline set `respiration=True` and
 choose `respiration_source="pulse"` or `"motion"` — see the
 [Video guide](video.md#vitals-rppg-heart-rate-hrv-respiration).
 
@@ -301,24 +301,24 @@ choose `respiration_source="pulse"` or `"motion"` — see the
 ## Motion features, Joint Angles & ROM
 
 From per-frame pose instances (the `instances` list in
-[`Video`][physiotrack.Video] / `Result.to_dict()` output), the motion tools build keypoint
+[`Video`][pysen2sem.Video] / `Result.to_dict()` output), the motion tools build keypoint
 trajectories, derive velocity/acceleration, and measure anatomical joint angles and clinical
 ROM.
 
 ### Keypoint sequences & centroids
 
-[`extract_keypoints_sequence`][physiotrack.signals.extract_keypoints_sequence] produces a
+[`extract_keypoints_sequence`][pysen2sem.signals.extract_keypoints_sequence] produces a
 **wide** DataFrame (one row per frame/person, columns `{k}_x`, `{k}_y`, `{k}_confidence` for
 2D and `3d_{k}_x/_y/_z` for 3D). Before extracting, you can synthesize reference keypoints:
 
 | Helper | Adds keypoint id | Definition |
 | --- | --- | --- |
-| [`add_head_centroid`][physiotrack.signals.add_head_centroid] | `133` | mean of face keypoints |
-| [`add_body_centroid`][physiotrack.signals.add_body_centroid] | `134` | mean of the 17 COCO body joints |
-| [`add_pelvic_centroid`][physiotrack.signals.add_pelvic_centroid] | `135` | midpoint of the hips (ids 11 & 12) — default motion reference |
+| [`add_head_centroid`][pysen2sem.signals.add_head_centroid] | `133` | mean of face keypoints |
+| [`add_body_centroid`][pysen2sem.signals.add_body_centroid] | `134` | mean of the 17 COCO body joints |
+| [`add_pelvic_centroid`][pysen2sem.signals.add_pelvic_centroid] | `135` | midpoint of the hips (ids 11 & 12) — default motion reference |
 
 ```python
-from physiotrack.signals import (
+from pysen2sem.signals import (
     add_pelvic_centroid, extract_keypoints_sequence,
     get_relative_coordinates, compute_all_motion_features,
     resample_dataframe_by_interpolation,
@@ -335,26 +335,26 @@ motion_df = resample_dataframe_by_interpolation(motion_df, input_fs=video_fps, o
 
 !!! note "Single-keypoint extraction"
     For one keypoint's trajectory use
-    [`extract_keypoint_sequence_2d`][physiotrack.signals.extract_keypoint_sequence_2d] /
-    [`extract_keypoint_sequence_3d`][physiotrack.signals.extract_keypoint_sequence_3d]
+    [`extract_keypoint_sequence_2d`][pysen2sem.signals.extract_keypoint_sequence_2d] /
+    [`extract_keypoint_sequence_3d`][pysen2sem.signals.extract_keypoint_sequence_3d]
     (tidy long-form). Slice one keypoint's feature columns out of a motion DataFrame with
-    [`get_keypoint_features`][physiotrack.signals.get_keypoint_features] and pick the columns
+    [`get_keypoint_features`][pysen2sem.signals.get_keypoint_features] and pick the columns
     for a feature type (`coordinates` / `velocity` / `acceleration` / `angles`) with
-    [`select_feature_data`][physiotrack.signals.select_feature_data]. See `examples/motion.py`.
+    [`select_feature_data`][pysen2sem.signals.select_feature_data]. See `examples/motion.py`.
 
 ### Joint angles (per frame)
 
-[`joint_angles`][physiotrack.signals.joint_angles] measures the interior angle at each of the
+[`joint_angles`][pysen2sem.signals.joint_angles] measures the interior angle at each of the
 eight major joints (left/right shoulder, elbow, hip, knee) directly on one frame's keypoints —
-no plotter needed. [`compute_rom_angles`][physiotrack.signals.compute_rom_angles] measures
+no plotter needed. [`compute_rom_angles`][pysen2sem.signals.compute_rom_angles] measures
 clinical range-of-motion movements (hip flexion / extension / abduction / adduction) against a
 body reference axis.
 
 ```python
-import physiotrack as pt
-from physiotrack.signals import joint_angles, compute_rom_angles
+import pysen2sem as s2s
+from pysen2sem.signals import joint_angles, compute_rom_angles
 
-result = pt.Pose.Person().predict(frame)
+result = s2s.Pose.Person().predict(frame)
 kps = result[0]            # an Instance; a Keypoints collection or a dict list also works
 
 joint_angles(kps)                                       # {'leftElbow': 152.3, 'leftKnee': 174.1, ...}  degrees
@@ -373,31 +373,31 @@ keypoints must clear `conf_threshold`, default `0.3`).
 
     | Function | Scope | Unit |
     | --- | --- | --- |
-    | [`joint_angles`][physiotrack.signals.joint_angles] | one frame | **degrees** |
-    | [`compute_rom_angles`][physiotrack.signals.compute_rom_angles] | one frame | **degrees** |
-    | [`compute_all_joint_angles`][physiotrack.signals.compute_all_joint_angles] | whole DataFrame (`ang_2d_*` / `ang_3d_*` columns) | **radians** |
+    | [`joint_angles`][pysen2sem.signals.joint_angles] | one frame | **degrees** |
+    | [`compute_rom_angles`][pysen2sem.signals.compute_rom_angles] | one frame | **degrees** |
+    | [`compute_all_joint_angles`][pysen2sem.signals.compute_all_joint_angles] | whole DataFrame (`ang_2d_*` / `ang_3d_*` columns) | **radians** |
 
     So `compute_all_joint_angles` (and the `ang_*` columns produced inside
-    [`compute_all_motion_features`][physiotrack.signals.compute_all_motion_features]) are in
+    [`compute_all_motion_features`][pysen2sem.signals.compute_all_motion_features]) are in
     radians — apply `numpy.degrees(...)` if you want to compare them with the per-frame
     `joint_angles` output.
 
 ### Live joint-angle & ROM overlay
 
-[`JointAnglePlotter`][physiotrack.signals.JointAnglePlotter] renders the interior angles and
+[`JointAnglePlotter`][pysen2sem.signals.JointAnglePlotter] renders the interior angles and
 (optionally) ROM as compact 2-column (left | right) grid panels — each cell shows a label,
 the live value in degrees, a 0–180° gauge and a sparkline. The definitions are shared with
-`physiotrack.signals.motion.features`, so the panel and any skeleton arcs agree.
+`pysen2sem.signals.motion.features`, so the panel and any skeleton arcs agree.
 
 === "End-to-end via Video"
 
     ```python
-    import physiotrack as pt
+    import pysen2sem as s2s
 
-    pt.Video(
+    s2s.Video(
         source="in.mp4",
-        detector=pt.Detection.Person(),
-        pose=pt.Pose.Person(),          # whole-body pose feeds the angle panel
+        detector=s2s.Detection.Person(),
+        pose=s2s.Pose.Person(),          # whole-body pose feeds the angle panel
         plot_angles=True,               # interior joint-angle grid (left side)
         rom=True,                       # add clinical ROM grid + skeleton canvas
         # angle_joints=["leftElbow", "rightElbow", "leftKnee", "rightKnee"],  # optional subset
@@ -409,10 +409,10 @@ the live value in degrees, a 0–180° gauge and a sparkline. The definitions ar
 
     ```python
     import cv2
-    import physiotrack as pt
-    from physiotrack.signals import JointAnglePlotter
+    import pysen2sem as s2s
+    from pysen2sem.signals import JointAnglePlotter
 
-    pose = pt.Pose.Person()
+    pose = s2s.Pose.Person()
     plotter = JointAnglePlotter(rom=True, fps=30.0)   # 8 joints + clinical ROM
 
     cap = cv2.VideoCapture("in.mp4")
@@ -437,7 +437,7 @@ See `examples/joint_angle_overlay.py` for both paths.
 ## Face signals
 
 Facial geometry measured from face landmarks, and the per-face signals built on it.
-The landmarks come from [`FaceLandmarks`][physiotrack.FaceLandmarks] (the 478-point
+The landmarks come from [`FaceLandmarks`][pysen2sem.FaceLandmarks] (the 478-point
 `"FACEMESH"`) or from a COCO-WholeBody pose model, whose ids 23–90 are a 68-point face.
 The two layouts number their points differently, so the layout is read from the
 keypoints; plain dicts must name it (`layout="FACEMESH"` or `"WHOLEBODY"`).
@@ -446,26 +446,26 @@ keypoints; plain dicts must name it (`layout="FACEMESH"` or `"WHOLEBODY"`).
 
 | Function | Measures |
 | --- | --- |
-| [`eye_aspect_ratio`][physiotrack.signals.eye_aspect_ratio] | lid opening over eye width per eye (Soukupová & Čech 2016); ≈ 0.25–0.35 open, → 0 closed |
-| [`mouth_aspect_ratio`][physiotrack.signals.mouth_aspect_ratio] | inner-lip gap at the midline over mouth-corner width, built like the EAR; 0 with the lips closed |
-| [`iris_position`][physiotrack.signals.iris_position] | iris centre within each eye, in eye widths (FACEMESH only) |
+| [`eye_aspect_ratio`][pysen2sem.signals.eye_aspect_ratio] | lid opening over eye width per eye (Soukupová & Čech 2016); ≈ 0.25–0.35 open, → 0 closed |
+| [`mouth_aspect_ratio`][pysen2sem.signals.mouth_aspect_ratio] | inner-lip gap at the midline over mouth-corner width, built like the EAR; 0 with the lips closed |
+| [`iris_position`][pysen2sem.signals.iris_position] | iris centre within each eye, in eye widths (FACEMESH only) |
 
 ```python
-import physiotrack as pt
+import pysen2sem as s2s
 
-faces = pt.FaceLandmarks()(frame, pt.Face()(frame))
-pt.signals.eye_aspect_ratio(faces[0])      # {'left': 0.29, 'right': 0.31, 'mean': 0.30}
-pt.signals.mouth_aspect_ratio(faces[0])    # 0.08
-pt.signals.iris_position(faces[0])         # {'x': 0.52, 'y': -0.03, ...}
+faces = s2s.FaceLandmarks()(frame, s2s.Face()(frame))
+s2s.signals.eye_aspect_ratio(faces[0])      # {'left': 0.29, 'right': 0.31, 'mean': 0.30}
+s2s.signals.mouth_aspect_ratio(faces[0])    # 0.08
+s2s.signals.iris_position(faces[0])         # {'x': 0.52, 'y': -0.03, ...}
 
 # The same eye measure from a WholeBody pose, no face model needed:
-person = pt.Pose.Custom(model=pt.Models.Pose.ViTPose.WholeBody.b_wholebody)(frame)[0]
-pt.signals.eye_aspect_ratio(person)
+person = s2s.Pose.Custom(model=s2s.Models.Pose.ViTPose.WholeBody.b_wholebody)(frame)[0]
+s2s.signals.eye_aspect_ratio(person)
 ```
 
 ### Over a video
 
-These read the faces of a [`Video`][physiotrack.Video] run — `FrameResult.faces` — and
+These read the faces of a [`Video`][pysen2sem.Video] run — `FrameResult.faces` — and
 follow a face by its `id`, the track id of the subject it belongs to (see
 [Faces in a video](face.md#faces-in-a-video)). Every processed frame counts: a frame in
 which the face is absent, or has no face mesh, is a gap that interrupts a blink, a
@@ -474,20 +474,20 @@ gaps. Times are the frame timestamps; a record without one is rejected.
 
 | Function | Output |
 | --- | --- |
-| [`face_feature_sequence`][physiotrack.signals.face_feature_sequence] | DataFrame, one row per face per frame: box, head pose, EAR, MAR, iris, expression, gaze, quality, skin fraction |
-| [`detect_blinks`][physiotrack.signals.detect_blinks] | DataFrame of blinks: `start`, `end`, `duration`, `min_ear` |
-| [`blink_rate`][physiotrack.signals.blink_rate] | blinks per minute over the time the face was present |
-| [`mouth_movement`][physiotrack.signals.mouth_movement] | DataFrame: `time`, `mar`, `mar_movement`, `mar_velocity` |
-| [`face_window_summary`][physiotrack.signals.face_window_summary] | DataFrame, per face per frame: mean / std / min / max of each measure over the last `window` seconds, blinks in the window, dominant expression |
+| [`face_feature_sequence`][pysen2sem.signals.face_feature_sequence] | DataFrame, one row per face per frame: box, head pose, EAR, MAR, iris, expression, gaze, quality, skin fraction |
+| [`detect_blinks`][pysen2sem.signals.detect_blinks] | DataFrame of blinks: `start`, `end`, `duration`, `min_ear` |
+| [`blink_rate`][pysen2sem.signals.blink_rate] | blinks per minute over the time the face was present |
+| [`mouth_movement`][pysen2sem.signals.mouth_movement] | DataFrame: `time`, `mar`, `mar_movement`, `mar_velocity` |
+| [`face_window_summary`][pysen2sem.signals.face_window_summary] | DataFrame, per face per frame: mean / std / min / max of each measure over the last `window` seconds, blinks in the window, dominant expression |
 
 ```python
-results = pt.Video("clip.mp4", detector=pt.Face(), tracker=pt.Tracker(),
-                   face_stages=[pt.FaceLandmarks(), pt.FaceExpression()]).run()
+results = s2s.Video("clip.mp4", detector=s2s.Face(), tracker=s2s.Tracker(),
+                   face_stages=[s2s.FaceLandmarks(), s2s.FaceExpression()]).run()
 
-blinks = pt.signals.detect_blinks(results, detection_id=1)
-rate = pt.signals.blink_rate(results, detection_id=1)
-motion = pt.signals.mouth_movement(results, detection_id=1)
-windows = pt.signals.face_window_summary(results, window=5.0)
+blinks = s2s.signals.detect_blinks(results, detection_id=1)
+rate = s2s.signals.blink_rate(results, detection_id=1)
+motion = s2s.signals.mouth_movement(results, detection_id=1)
+windows = s2s.signals.face_window_summary(results, window=5.0)
 ```
 
 - **Blinks.** At least `min_closed_frames` (3) consecutive frames with mean EAR below
@@ -517,26 +517,26 @@ windows = pt.signals.face_window_summary(results, window=5.0)
 ## Filters & Normalization
 
 DSP helpers for pre- and post-processing extracted signals. The band-pass used throughout the
-rPPG pipeline is [`bandpass_filter`][physiotrack.signals.bandpass_filter]: a Butterworth IIR
+rPPG pipeline is [`bandpass_filter`][pysen2sem.signals.bandpass_filter]: a Butterworth IIR
 design taking the two cutoffs in Hz, applied **zero-phase** (`sosfiltfilt`) so that pulse-peak
 timing — and therefore every R-R interval and HRV index derived from it — is preserved. It
 raises rather than returning a phase-distorted result if the segment is too short to filter
 zero-phase.
 
-Also available: [`highpass_filter`][physiotrack.signals.highpass_filter] /
-[`lowpass_filter`][physiotrack.signals.lowpass_filter] for one-sided bands, and
-[`notch_filter`][physiotrack.signals.notch_filter] to remove mains hum.
+Also available: [`highpass_filter`][pysen2sem.signals.highpass_filter] /
+[`lowpass_filter`][pysen2sem.signals.lowpass_filter] for one-sided bands, and
+[`notch_filter`][pysen2sem.signals.notch_filter] to remove mains hum.
 
 ```python
-from physiotrack.signals import bandpass_filter, z_score_normalize
+from pysen2sem.signals import bandpass_filter, z_score_normalize
 
 clean = bandpass_filter(bvp, 0.75, 4.0, fs=30)      # keep the 45–240 bpm heart-rate band
 z = z_score_normalize(motion_df["9_x"])             # standardize a motion series (mean 0, std 1)
 ```
 
-The normalizers ([`min_max_normalize`][physiotrack.signals.min_max_normalize],
-[`z_score_normalize`][physiotrack.signals.z_score_normalize],
-[`robust_scale_normalize`][physiotrack.signals.robust_scale_normalize],
+The normalizers ([`min_max_normalize`][pysen2sem.signals.min_max_normalize],
+[`z_score_normalize`][pysen2sem.signals.z_score_normalize],
+[`robust_scale_normalize`][pysen2sem.signals.robust_scale_normalize],
 `max_abs_normalize`, and more) operate on a pandas `Series` and each handle constant / zero-
 variance input gracefully. See the [Filters](../api/signals/filters.md) and
 [Normalization](../api/signals/normalize.md) API pages for the full list and parameters.
@@ -547,20 +547,20 @@ variance input gracefully. See the [Filters](../api/signals/filters.md) and
 
 Compare two 1-D signals (e.g. a video-estimated wrist trajectory against a reference). All
 metrics first trim the inputs to a common length via
-[`align_signals`][physiotrack.signals.align_signals].
+[`align_signals`][pysen2sem.signals.align_signals].
 
 | Metric | Function | Range / meaning |
 | --- | --- | --- |
-| Phase Locking Value | [`compute_plv`][physiotrack.signals.compute_plv] | `[0, 1]`, 1 = phase-locked |
-| Phase synchrony | [`phase_synchrony`][physiotrack.signals.phase_synchrony] | `[0, 1]`, mean abs. phase agreement |
-| Pearson correlation | [`calculate_pearson_correlation`][physiotrack.signals.calculate_pearson_correlation] | `[-1, 1]` (NaN for constant input) |
-| Normalized cross-corr. | [`normalized_cross_correlation`][physiotrack.signals.normalized_cross_correlation] | `[-1, 1]` at zero lag |
-| RMSE | [`compute_rmse`][physiotrack.signals.compute_rmse] | `>= 0`, same units as inputs |
-| DTW distance | [`calculate_dtw_distance`][physiotrack.signals.calculate_dtw_distance] | `>= 0`, robust to time shifts |
-| Event synchronization | [`event_synchronization`][physiotrack.signals.event_synchronization] | `[0, 1]`, matched-peak fraction |
+| Phase Locking Value | [`compute_plv`][pysen2sem.signals.compute_plv] | `[0, 1]`, 1 = phase-locked |
+| Phase synchrony | [`phase_synchrony`][pysen2sem.signals.phase_synchrony] | `[0, 1]`, mean abs. phase agreement |
+| Pearson correlation | [`calculate_pearson_correlation`][pysen2sem.signals.calculate_pearson_correlation] | `[-1, 1]` (NaN for constant input) |
+| Normalized cross-corr. | [`normalized_cross_correlation`][pysen2sem.signals.normalized_cross_correlation] | `[-1, 1]` at zero lag |
+| RMSE | [`compute_rmse`][pysen2sem.signals.compute_rmse] | `>= 0`, same units as inputs |
+| DTW distance | [`calculate_dtw_distance`][pysen2sem.signals.calculate_dtw_distance] | `>= 0`, robust to time shifts |
+| Event synchronization | [`event_synchronization`][pysen2sem.signals.event_synchronization] | `[0, 1]`, matched-peak fraction |
 
 ```python
-from physiotrack.signals import (
+from pysen2sem.signals import (
     calculate_pearson_correlation, calculate_dtw_distance,
     compute_rmse, compute_plv,
 )

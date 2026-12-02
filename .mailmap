@@ -1,0 +1,7 @@
+# Consolidates the git identities of one person, so that `git shortlog` and the
+# contributor statistics count each contributor once.
+# Format: Proper Name <proper@email> Commit Name <commit@email>
+Tharindu Ekanayake <53071186+tharindu326@users.noreply.github.com> tharindu326 <tharindu326@gmail.com>
+Constantino Álvarez Casado <Arritmic@users.noreply.github.com> Arritmic <arritmic@gmail.com>
+Constantino Álvarez Casado <Arritmic@users.noreply.github.com> Constantino Álvarez <Arritmic@users.noreply.github.com>
+Muhannad Mahdi <mumahdi25@student.oulu.fi> Mahdi Muhannad <mumahdi25@student.oulu.fi>

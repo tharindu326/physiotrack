@@ -16,7 +16,7 @@ from tqdm import tqdm
 # # Add parent directory to path for imports
 # sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 
-from physiotrack import (
+from pysen2sem import (
     CanonicalView,
     Models,
     canonicalize_pose,
@@ -144,10 +144,10 @@ except Exception as e:
     print(f"  Error: {e}")
 
 # ==============================================================================
-# Method 2: 3DPCNet S2 (via physiotrack wrapper with auto-transformation)
+# Method 2: 3DPCNet S2 (via pysen2sem wrapper with auto-transformation)
 # ==============================================================================
-print("\n--- 3DPCNet S2 Method (physiotrack wrapper) ---")
-print("Using physiotrack wrapper which handles transformations internally...")
+print("\n--- 3DPCNet S2 Method (pysen2sem wrapper) ---")
+print("Using pysen2sem wrapper which handles transformations internally...")
 try:
     # Process in batches
     all_s2_canonical = []
@@ -199,10 +199,10 @@ except Exception as e:
     print(f"  Error: {e}")
 
 # ==============================================================================
-# Method 3: 3DPCNet S3 (via physiotrack wrapper with auto-transformation)
+# Method 3: 3DPCNet S3 (via pysen2sem wrapper with auto-transformation)
 # ==============================================================================
-print("\n--- 3DPCNet S3 Method (physiotrack wrapper) ---")
-print("Using physiotrack wrapper which handles transformations internally...")
+print("\n--- 3DPCNet S3 Method (pysen2sem wrapper) ---")
+print("Using pysen2sem wrapper which handles transformations internally...")
 try:
     # Process in batches
     all_s3_canonical = []
@@ -259,7 +259,7 @@ print("\n" + "="*60)
 # Method 4: 3DPCNet TC48 byCam (TotalCapture 48-camera, camera-based split)
 # ==============================================================================
 print("\n--- 3DPCNet TC48_byCam Method ---")
-print("Using physiotrack wrapper which handles transformations internally...")
+print("Using pysen2sem wrapper which handles transformations internally...")
 try:
     # Process in batches
     all_tc48cam_canonical = []
@@ -311,7 +311,7 @@ except Exception as e:
 # Method 5: 3DPCNet TC48 byAction (TotalCapture 48-camera, action-based split)
 # ==============================================================================
 print("\n--- 3DPCNet TC48_byAction Method ---")
-print("Using physiotrack wrapper which handles transformations internally...")
+print("Using pysen2sem wrapper which handles transformations internally...")
 try:
     # Process in batches
     all_tc48act_canonical = []

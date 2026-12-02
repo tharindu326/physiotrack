@@ -1,15 +1,15 @@
-# Contributing to PhysioTrack
+# Contributing to PySen2Sem
 
-Thank you for considering a contribution. PhysioTrack is a research toolkit for
-contactless human sensing, and improvements to it benefit the computer-vision,
+Thank you for considering a contribution. PySen2Sem (formerly Physiotrack) is a
+research framework for human sensing, and improvements to it benefit the computer-vision,
 biomechanics, and physiological-sensing communities alike. This guide explains how to
 get your change reviewed and merged.
 
-[![PhysioTrack contributors](https://contrib.rocks/image?repo=tharindu326/physiotrack)](https://github.com/tharindu326/physiotrack/graphs/contributors)
+[![PySen2Sem contributors](https://contrib.rocks/image?repo=Multimodal-Sensing-Lab/pysen2sem)](https://github.com/Multimodal-Sensing-Lab/pysen2sem/graphs/contributors)
 
 Every avatar above is someone who has contributed code, documentation, or fixes. The
 grid is generated from the GitHub API, so it updates itself as people join — see the
-[contributor activity graph](https://github.com/tharindu326/physiotrack/graphs/contributors)
+[contributor activity graph](https://github.com/Multimodal-Sensing-Lab/pysen2sem/graphs/contributors)
 for the full history.
 
 If your name or avatar looks wrong, it is almost certainly because a commit used a
@@ -23,7 +23,7 @@ Respect and professionalism are the baseline.
 
 ## 🛠️ Development setup
 
-PhysioTrack requires **Python 3.10 or newer**. Install PyTorch first, choosing the
+PySen2Sem requires **Python 3.10 or newer**. Install PyTorch first, choosing the
 build that matches your platform, then install the package in editable mode:
 
 ```bash
@@ -44,7 +44,7 @@ for dependencies — there is no `requirements.txt`. Model weights are not bundl
 download on first use.
 
 Alternatively, create the portable developer shell with
-`conda env create -f environment-dev.yml`, activate `physiotrack-dev`, install the
+`conda env create -f environment-dev.yml`, activate `pysen2sem-dev`, install the
 machine-appropriate PyTorch build, and then run
 `python -m pip install -e ".[test,face,docs]"`.
 
@@ -202,13 +202,13 @@ Good bug reports are valuable. When opening an issue:
 1. **Search existing issues** first.
 2. **Provide a minimum reproducible example** — the smallest self-contained snippet
    that triggers the problem.
-3. **Describe your environment.** This matters unusually much for PhysioTrack, because
+3. **Describe your environment.** This matters unusually much for PySen2Sem, because
    several real bugs have come from binary-compatibility mismatches between NumPy,
    OpenCV, and PyTorch. Please paste the output of:
 
    ```bash
-   python -c "import physiotrack, numpy, cv2, torch, sys; \
-   print('physiotrack', physiotrack.__version__); \
+   python -c "import pysen2sem, numpy, cv2, torch, sys; \
+   print('pysen2sem', pysen2sem.__version__); \
    print('python    ', sys.version.split()[0]); \
    print('numpy     ', numpy.__version__); \
    print('opencv    ', cv2.__version__); \
@@ -223,18 +223,18 @@ opening a public issue.
 
 ## 📜 Licensing
 
-PhysioTrack is released under **GPL-3.0-or-later** (see [LICENSE](LICENSE) and
+PySen2Sem is released under **GPL-3.0-or-later** (see [LICENSE](LICENSE) and
 [COPYRIGHT](COPYRIGHT)). By contributing, you agree that your contribution is licensed
 under the same terms. We do not require a CLA.
 
 Two licensing points are worth understanding before you contribute:
 
-- PhysioTrack **vendors upstream source code and redistributes third-party model
+- PySen2Sem **vendors upstream source code and redistributes third-party model
   weights**, each under its own terms. If your change adds a new backend, model, or
   vendored file, you must record its licence and provenance in
   [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) as part of the same PR.
 - The YOLO and RT-DETR backends depend on `ultralytics`, which is **AGPL-3.0** —
-  stronger copyleft than GPL-3.0. If you build on PhysioTrack, that obligation
+  stronger copyleft than GPL-3.0. If you build on PySen2Sem, that obligation
   propagates to your own project. See `THIRD_PARTY_LICENSES.md` for the open questions
   we are still resolving here.
 

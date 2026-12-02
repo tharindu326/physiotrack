@@ -7,26 +7,27 @@ environments sharing one multi-gigabyte download.
 """
 import hashlib
 import os
+import sys
 from pathlib import Path
 
 import pytest
 
-import physiotrack
-from physiotrack import Models
-from physiotrack._paths import (cache_root, legacy_weights_dir, migrate_weight_cache,
+import pysen2sem
+from pysen2sem import Models
+from pysen2sem._paths import (cache_root, legacy_weights_dir, migrate_weight_cache,
                                weights_dir)
 
 
 @pytest.fixture
 def isolated_home(tmp_path, monkeypatch):
     """Point the cache at a temporary directory for the duration of a test."""
-    monkeypatch.setenv("PHYSIOTRACK_HOME", str(tmp_path))
+    monkeypatch.setenv("PYSEN2SEM_HOME", str(tmp_path))
     return tmp_path
 
 
 class TestCacheLocation:
     def test_weights_never_land_inside_the_package(self):
-        package_dir = Path(physiotrack.__file__).parent
+        package_dir = Path(pysen2sem.__file__).parent
         target = weights_dir().resolve()
         assert package_dir.resolve() not in target.parents
         assert target != package_dir.resolve()
@@ -34,24 +35,64 @@ class TestCacheLocation:
     def test_weights_dir_is_created(self, isolated_home):
         assert weights_dir().is_dir()
 
-    def test_physiotrack_home_wins(self, isolated_home):
+    def test_pysen2sem_home_wins(self, isolated_home):
         assert weights_dir() == isolated_home / "weights"
 
     def test_home_is_read_per_call_not_at_import(self, tmp_path, monkeypatch):
-        # Set after `import physiotrack` already happened, which is what a notebook
+        # Set after `import pysen2sem` already happened, which is what a notebook
         # or a test suite does. A value cached at import time would ignore this.
-        monkeypatch.setenv("PHYSIOTRACK_HOME", str(tmp_path))
+        monkeypatch.setenv("PYSEN2SEM_HOME", str(tmp_path))
         assert cache_root() == tmp_path
 
     def test_xdg_cache_home_is_honoured(self, tmp_path, monkeypatch):
+        monkeypatch.delenv("PYSEN2SEM_HOME", raising=False)
         monkeypatch.delenv("PHYSIOTRACK_HOME", raising=False)
         monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
-        assert cache_root() == tmp_path / "physiotrack"
+        assert cache_root() == tmp_path / "pysen2sem"
 
-    def test_physiotrack_home_overrides_xdg(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("PHYSIOTRACK_HOME", str(tmp_path / "explicit"))
+    def test_pysen2sem_home_overrides_xdg(self, tmp_path, monkeypatch):
+        monkeypatch.setenv("PYSEN2SEM_HOME", str(tmp_path / "explicit"))
         monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "xdg"))
         assert cache_root() == tmp_path / "explicit"
+
+    # The library was called Physiotrack. A setup from before the rename must keep
+    # finding its weights instead of downloading several gigabytes again.
+    def test_legacy_home_variable_is_still_read(self, tmp_path, monkeypatch):
+        monkeypatch.delenv("PYSEN2SEM_HOME", raising=False)
+        monkeypatch.setenv("PHYSIOTRACK_HOME", str(tmp_path / "old"))
+        assert cache_root() == tmp_path / "old"
+
+    def test_new_home_variable_wins_over_the_legacy_one(self, tmp_path, monkeypatch):
+        monkeypatch.setenv("PYSEN2SEM_HOME", str(tmp_path / "new"))
+        monkeypatch.setenv("PHYSIOTRACK_HOME", str(tmp_path / "old"))
+        assert cache_root() == tmp_path / "new"
+
+    def test_existing_legacy_cache_directory_is_reused(self, tmp_path, monkeypatch):
+        monkeypatch.delenv("PYSEN2SEM_HOME", raising=False)
+        monkeypatch.delenv("PHYSIOTRACK_HOME", raising=False)
+        monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
+        (tmp_path / "physiotrack").mkdir()
+        assert cache_root() == tmp_path / "physiotrack"
+        (tmp_path / "pysen2sem").mkdir()
+        assert cache_root() == tmp_path / "pysen2sem"
+
+
+class TestLegacyImportName:
+    def test_old_import_name_is_the_same_package(self, monkeypatch):
+        # Dropped from sys.modules first, so the warning is checked whatever ran before.
+        for name in [m for m in sys.modules if m.split(".")[0] == "physiotrack"]:
+            monkeypatch.delitem(sys.modules, name)
+        with pytest.warns(DeprecationWarning, match="renamed to 'pysen2sem'"):
+            import physiotrack
+        assert physiotrack is pysen2sem
+
+        import physiotrack._paths as old_paths
+        from physiotrack.results import Result as OldResult
+
+        import pysen2sem._paths as new_paths
+
+        assert old_paths is new_paths
+        assert OldResult is pysen2sem.Result
 
 
 class TestResolve:
@@ -91,13 +132,13 @@ class TestResolve:
 class TestLegacyMigration:
     def test_legacy_dir_is_inside_the_package(self):
         # It has to be: that is the location we are migrating away from.
-        assert legacy_weights_dir().parent.parent == Path(physiotrack.__file__).parent
+        assert legacy_weights_dir().parent.parent == Path(pysen2sem.__file__).parent
 
     def test_dry_run_moves_nothing(self, isolated_home, monkeypatch, tmp_path):
         legacy = tmp_path / "legacy"
         legacy.mkdir()
         (legacy / "w.pth").write_bytes(b"x" * 32)
-        monkeypatch.setattr("physiotrack._paths.legacy_weights_dir", lambda: legacy)
+        monkeypatch.setattr("pysen2sem._paths.legacy_weights_dir", lambda: legacy)
 
         moved = migrate_weight_cache(dry_run=True)
         assert [s.name for s, _ in moved] == ["w.pth"]
@@ -110,7 +151,7 @@ class TestLegacyMigration:
         (legacy / "MB_train_h36m").mkdir(parents=True)
         (legacy / "flat.pth").write_bytes(b"a" * 16)
         (legacy / "MB_train_h36m" / "best_epoch.bin").write_bytes(b"b" * 16)
-        monkeypatch.setattr("physiotrack._paths.legacy_weights_dir", lambda: legacy)
+        monkeypatch.setattr("pysen2sem._paths.legacy_weights_dir", lambda: legacy)
 
         migrate_weight_cache()
         target = weights_dir()
@@ -126,14 +167,14 @@ class TestLegacyMigration:
         (legacy / "w.pth").write_bytes(b"stale")
         target = weights_dir()
         (target / "w.pth").write_bytes(b"current")
-        monkeypatch.setattr("physiotrack._paths.legacy_weights_dir", lambda: legacy)
+        monkeypatch.setattr("pysen2sem._paths.legacy_weights_dir", lambda: legacy)
 
         migrate_weight_cache()
         assert (target / "w.pth").read_bytes() == b"current"
         assert not (legacy / "w.pth").exists(), "stale duplicate should be dropped"
 
     def test_missing_legacy_dir_is_not_an_error(self, isolated_home, monkeypatch, tmp_path):
-        monkeypatch.setattr("physiotrack._paths.legacy_weights_dir",
+        monkeypatch.setattr("pysen2sem._paths.legacy_weights_dir",
                             lambda: tmp_path / "does-not-exist")
         assert migrate_weight_cache() == []
 
@@ -144,7 +185,7 @@ def test_no_module_derives_its_own_weights_path():
     Twenty-one call sites used to rebuild ``<package>/modules/model_data`` by hand.
     If one reappears, the cache silently splits in two.
     """
-    package_dir = Path(physiotrack.__file__).parent
+    package_dir = Path(pysen2sem.__file__).parent
     offenders = []
     for path in package_dir.rglob("*.py"):
         if "__pycache__" in str(path):

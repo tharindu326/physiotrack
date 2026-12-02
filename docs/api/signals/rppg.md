@@ -7,46 +7,46 @@ from an RGB skin trace. The four extraction methods take an RGB trace of shape
 
 ## HeartRateEstimator
 
-::: physiotrack.signals.HeartRateEstimator
+::: pysen2sem.signals.HeartRateEstimator
 
 ## Extraction methods
 
-::: physiotrack.signals.POS
+::: pysen2sem.signals.POS
 
-::: physiotrack.signals.CHROM
+::: pysen2sem.signals.CHROM
 
-::: physiotrack.signals.LGI
+::: pysen2sem.signals.LGI
 
-::: physiotrack.signals.OMIT
+::: pysen2sem.signals.OMIT
 
 ## Skin extraction
 
-::: physiotrack.signals.FaceSkinExtractor
+::: pysen2sem.signals.FaceSkinExtractor
 
-::: physiotrack.signals.FaceParsing
+::: pysen2sem.signals.FaceParsing
 
 ## Heart-rate metrics
 
-::: physiotrack.signals.bvp_to_hr
+::: pysen2sem.signals.bvp_to_hr
 
-::: physiotrack.signals.bvp_snr
+::: pysen2sem.signals.bvp_snr
 
-::: physiotrack.signals.hr_errors
+::: pysen2sem.signals.hr_errors
 
-::: physiotrack.signals.benchmark_rppg_methods
+::: pysen2sem.signals.benchmark_rppg_methods
 
 ## RR intervals & artefact correction
 
 Turn the blood-volume pulse into an RR-interval (inter-beat) series and clean it with
 the Lipponen &amp; Tarvainen (2019) beat classifier before HRV analysis.
 
-::: physiotrack.signals.detect_pulse_peaks
+::: pysen2sem.signals.detect_pulse_peaks
 
-::: physiotrack.signals.bvp_to_rri
+::: pysen2sem.signals.bvp_to_rri
 
-::: physiotrack.signals.find_rr_artifacts
+::: pysen2sem.signals.find_rr_artifacts
 
-::: physiotrack.signals.correct_rr_artifacts
+::: pysen2sem.signals.correct_rr_artifacts
 
 ## Heart-rate variability (HRV)
 
@@ -54,38 +54,38 @@ Time-, frequency- and non-linear-domain HRV indices (Task Force 1996; Brennan 20
 Richman &amp; Moorman 2000), validated against closed-form references (and NeuroKit2 when
 it is installed) in the test suite.
 
-::: physiotrack.signals.compute_hrv
+::: pysen2sem.signals.compute_hrv
 
-::: physiotrack.signals.hrv_time
+::: pysen2sem.signals.hrv_time
 
-::: physiotrack.signals.hrv_frequency
+::: pysen2sem.signals.hrv_frequency
 
-::: physiotrack.signals.hrv_nonlinear
+::: pysen2sem.signals.hrv_nonlinear
 
-::: physiotrack.signals.sample_entropy
+::: pysen2sem.signals.sample_entropy
 
-::: physiotrack.signals.approximate_entropy
+::: pysen2sem.signals.approximate_entropy
 
-::: physiotrack.signals.hrv_errors
+::: pysen2sem.signals.hrv_errors
 
 ## Respiration
 
 Contactless respiration rate from the pulse (RIAV / RSA) or from chest/shoulder motion.
 
-::: physiotrack.signals.respiration_from_pulse
+::: pysen2sem.signals.respiration_from_pulse
 
-::: physiotrack.signals.respiration_from_rri
+::: pysen2sem.signals.respiration_from_rri
 
-::: physiotrack.signals.respiration_rate_from_signal
+::: pysen2sem.signals.respiration_rate_from_signal
 
-::: physiotrack.signals.respiration_from_motion
+::: pysen2sem.signals.respiration_from_motion
 
 ## Constants & default bands
 
 Default frequency bands (Hz) and the rPPG method registry shared across the HR / HRV /
 respiration functions.
 
-::: physiotrack.signals.ppg.constants
+::: pysen2sem.signals.ppg.constants
     options:
       members:
         - HR_BAND

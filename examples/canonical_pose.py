@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from physiotrack import (CanonicalView, Models, Pose, Pose3D, PoseCanonicalizer,
+from pysen2sem import (CanonicalView, Models, Pose, Pose3D, PoseCanonicalizer,
                          Video, canonicalize_pose)
 
 VIDEO = 'BV_S17_cut1.mp4'

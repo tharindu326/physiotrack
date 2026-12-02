@@ -1,6 +1,6 @@
 # Portable developer shell. PyTorch is installed in a second step because its
 # CPU/CUDA/ROCm wheel must match the contributor's operating system and hardware.
-name: physiotrack-dev
+name: pysen2sem-dev
 channels:
   - conda-forge
 dependencies:
@@ -8,6 +8,6 @@ dependencies:
   - pip>=24
   - setuptools>=77
   - wheel
-  # Useful for inspecting and converting the video-example outputs. PhysioTrack
+  # Useful for inspecting and converting the video-example outputs. PySen2Sem
   # itself reads/writes frames through OpenCV and does not require this executable.
   - ffmpeg>=6

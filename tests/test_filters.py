@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 from scipy.signal import find_peaks
 
-from physiotrack.signals import (
+from pysen2sem.signals import (
     bandpass_filter, bandpass_firwin,
     zero_mean_std_norm, zero_mean_std_norm_1ch,
 )

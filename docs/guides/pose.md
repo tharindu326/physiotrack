@@ -1,15 +1,15 @@
 # 2D Pose Estimation
 
-Estimate 2D human keypoints from an image or video frame. Physiotrack's
-[`Pose`][physiotrack.Pose] presets locate people and return their skeleton
+Estimate 2D human keypoints from an image or video frame. PySen2Sem's
+[`Pose`][pysen2sem.Pose] presets locate people and return their skeleton
 landmarks — either the compact **COCO-17** body layout or the full
 **COCO-WholeBody-133** layout (body + feet + face + hands). Use it whenever you
 need where the joints are: rep counting, joint-angle / range-of-motion analysis,
 gait, gesture, or as the front end for [3D lifting](pose3d.md).
 
-Every prediction returns a unified [`Result`][physiotrack.Result] whose per-person
-[`Instance`][physiotrack.Instance] objects carry a [`Keypoints`][physiotrack.Keypoints]
-collection, and rendering is delegated to [`Result.plot`][physiotrack.Result.plot].
+Every prediction returns a unified [`Result`][pysen2sem.Result] whose per-person
+[`Instance`][pysen2sem.Instance] objects carry a [`Keypoints`][pysen2sem.Keypoints]
+collection, and rendering is delegated to [`Result.plot`][pysen2sem.Result.plot].
 
 ## Quick start
 
@@ -17,9 +17,9 @@ collection, and rendering is delegated to [`Result.plot`][physiotrack.Result.plo
 
     ```python
     import cv2
-    import physiotrack as pt
+    import pysen2sem as s2s
 
-    pose = pt.Pose.Person()               # whole-body ViTPose + person detector
+    pose = s2s.Pose.Person()               # whole-body ViTPose + person detector
     frame = cv2.imread("frame_1.png")
     result = pose.predict(frame)          # auto-detects people; or pose.predict(frame, boxes)
 
@@ -35,7 +35,7 @@ collection, and rendering is delegated to [`Result.plot`][physiotrack.Result.plo
 
     ```python
     from pathlib import Path
-    from physiotrack import Pose, Video
+    from pysen2sem import Pose, Video
 
     pose = Pose.VRStudent(device=0, verbose=False)
 
@@ -56,7 +56,7 @@ collection, and rendering is delegated to [`Result.plot`][physiotrack.Result.plo
 
     !!! tip "The JSON feeds 3D lifting"
         The `*_result.json` written here is exactly what
-        [`Pose3D`][physiotrack.pose.pose3D.Pose3D] consumes to lift the poses to
+        [`Pose3D`][pysen2sem.pose.pose3D.Pose3D] consumes to lift the poses to
         3D. See the [3D Pose guide](pose3d.md).
 
 ## Available presets
@@ -65,9 +65,9 @@ Pick a preset by use case; all return a `Result` with `task="pose"`.
 
 | Preset | Person detector | Default pose model | Description |
 | --- | --- | --- | --- |
-| [`Pose.Person`][physiotrack.Pose] | `Detection.Person` (generic) | ViTPose WholeBody (`b_wholebody`, 133 kpts) | General whole-body pose for everyday footage. |
-| [`Pose.VRStudent`][physiotrack.Pose] | `Detection.VRStudent` (VR-tuned) | ViTPose WholeBody (`b_wholebody`, 133 kpts) | Whole-body pose for VR-headset / studio capture. |
-| [`Pose.Custom`][physiotrack.Pose] | `Detection.Person` (default) | **required** — any validated pose model | Bring your own backend/variant explicitly. |
+| [`Pose.Person`][pysen2sem.Pose] | `Detection.Person` (generic) | ViTPose WholeBody (`b_wholebody`, 133 kpts) | General whole-body pose for everyday footage. |
+| [`Pose.VRStudent`][pysen2sem.Pose] | `Detection.VRStudent` (VR-tuned) | ViTPose WholeBody (`b_wholebody`, 133 kpts) | Whole-body pose for VR-headset / studio capture. |
+| [`Pose.Custom`][pysen2sem.Pose] | `Detection.Person` (default) | **required** — any validated pose model | Bring your own backend/variant explicitly. |
 
 See the [Model Zoo](../model-zoo.md) for every downloadable variant and its weights.
 
@@ -77,25 +77,25 @@ The backend is inferred automatically from the model's metadata — you never
 select it directly, you just pass a model enum to `Pose.Custom` (or accept the
 preset default).
 
-| Backend | Type | Boxes needed? | Models (`pt.Models.Pose.*`) |
+| Backend | Type | Boxes needed? | Models (`s2s.Models.Pose.*`) |
 | --- | --- | --- | --- |
 | **ViTPose** | Top-down (needs person boxes) | Yes — auto-detected if omitted | `ViTPose.WholeBody.{s,b,l,h}_wholebody`, `ViTPose.COCO.{s,b,l,h}_coco` |
 | **Sapiens** | Top-down (needs person boxes) | Yes — auto-detected if omitted | `Sapiens.WholeBody.{B03,B06,B1}_TS_COCOHB` |
 | **YOLO** | Single-stage (self-contained) | No — detects people itself | `YOLO.COCO.{M11,L11}` |
 
 ```python
-import physiotrack as pt
+import pysen2sem as s2s
 
 # Sapiens whole-body via Pose.Custom
-pose = pt.Pose.Custom(
-    pt.Models.Pose.Sapiens.WholeBody.B03_TS_COCOHB, device="cuda",
+pose = s2s.Pose.Custom(
+    s2s.Models.Pose.Sapiens.WholeBody.B03_TS_COCOHB, device="cuda",
 )
 
 # YOLO-Pose (single-stage COCO-17, no separate detector)
-pose = pt.Pose.Custom(pt.Models.Pose.YOLO.COCO.M11, device="cuda")
+pose = s2s.Pose.Custom(s2s.Models.Pose.YOLO.COCO.M11, device="cuda")
 
 # ViTPose body-only COCO-17
-pose = pt.Pose.Custom(pt.Models.Pose.ViTPose.COCO.b_coco)
+pose = s2s.Pose.Custom(s2s.Models.Pose.ViTPose.COCO.b_coco)
 ```
 
 !!! info "COCO-17 vs WholeBody-133"
@@ -107,7 +107,7 @@ pose = pt.Pose.Custom(pt.Models.Pose.ViTPose.COCO.b_coco)
 ## Key options
 
 Constructor arguments shared by every preset (see
-[`Pose`][physiotrack.Pose] for the exhaustive list):
+[`Pose`][pysen2sem.Pose] for the exhaustive list):
 
 | Argument | Default | Purpose |
 | --- | --- | --- |
@@ -131,9 +131,9 @@ an optional list of person boxes `[[x1, y1, x2, y2], ...]`.
 
 ## Working with results
 
-`predict` returns a [`Result`][physiotrack.Result] (or a `list[Result]` for a
-batch). Iterate it for per-person [`Instance`][physiotrack.Instance] objects and
-read their [`Keypoints`][physiotrack.Keypoints]:
+`predict` returns a [`Result`][pysen2sem.Result] (or a `list[Result]` for a
+batch). Iterate it for per-person [`Instance`][pysen2sem.Instance] objects and
+read their [`Keypoints`][pysen2sem.Keypoints]:
 
 ```python
 result = pose.predict(frame)
@@ -172,7 +172,7 @@ For WholeBody models the ids/names come from the COCO-WholeBody layout (ids
 | Feet | `17`–`22` | 6 | Left/right big toe, small toe, heel. |
 | Face | `23`–`90` | 68 | Jaw `23`–`39`, eyebrows `40`–`49`, nose `50`–`58`, eyes `59`–`70`, mouth `71`–`90`. |
 | Hands | `91`–`132` | 42 | 21 points per hand — left `91`–`111`, right `112`–`132`. |
-| Derived | `133`–`135` | 3 | `head_centroid`, `body_centroid`, `pelvic_centroid` — added by [`add_head_centroid`][physiotrack.signals.add_head_centroid], [`add_body_centroid`][physiotrack.signals.add_body_centroid] and [`add_pelvic_centroid`][physiotrack.signals.add_pelvic_centroid]. `135` is the default `reference_point_id` for pelvis-relative coordinates. |
+| Derived | `133`–`135` | 3 | `head_centroid`, `body_centroid`, `pelvic_centroid` — added by [`add_head_centroid`][pysen2sem.signals.add_head_centroid], [`add_body_centroid`][pysen2sem.signals.add_body_centroid] and [`add_pelvic_centroid`][pysen2sem.signals.add_pelvic_centroid]. `135` is the default `reference_point_id` for pelvis-relative coordinates. |
 
 COCO-17 models expose only ids `0`–`16` (the body block above).
 
@@ -194,7 +194,7 @@ COCO-17 models expose only ids `0`–`16` (the body block above).
 
 ## See also
 
-- [`Pose`][physiotrack.Pose] · [`Keypoints`][physiotrack.Keypoints] — API reference for the presets and keypoint container.
+- [`Pose`][pysen2sem.Pose] · [`Keypoints`][pysen2sem.Keypoints] — API reference for the presets and keypoint container.
 - [Pose API page](../api/pose.md) — full parameter tables.
 - [Result objects](../api/results.md) — `Result`, `Instance`, `Keypoints`.
 - [3D Pose & Canonicalization guide](pose3d.md) — lift these 2D keypoints to 3D.

@@ -16,18 +16,18 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-import physiotrack as pt
-from physiotrack.core.overlay import draw_info_panel
-from physiotrack.core.predictor import load_image
+import pysen2sem as s2s
+from pysen2sem.core.overlay import draw_info_panel
+from pysen2sem.core.predictor import load_image
 
 EXAMPLE_DIR = Path(__file__).resolve().parent
 DEFAULT_INPUT = EXAMPLE_DIR.parent / "face_detection" / "data" / "vr" / "vr_training_lab.jpg"
 DEFAULT_OUTPUT = EXAMPLE_DIR / "results"
-YOLO = pt.Models.Detection.YOLO
+YOLO = s2s.Models.Detection.YOLO
 DETECTORS = {
-    "vr_head": (pt.Detection.VR, "Where are the VR headsets?", (255, 170, 0)),
-    "vr_person": (pt.Detection.VRStudent, "Which full people are using VR?", (190, 0, 255)),
-    "person": (pt.Detection.Person, "Where are all people, with or without VR?", (0, 210, 0)),
+    "vr_head": (s2s.Detection.VR, "Where are the VR headsets?", (255, 170, 0)),
+    "vr_person": (s2s.Detection.VRStudent, "Which full people are using VR?", (190, 0, 255)),
+    "person": (s2s.Detection.Person, "Where are all people, with or without VR?", (0, 210, 0)),
 }
 # Checkpoints per size. Only a medium VR-head checkpoint is published, so "largest"
 # means medium VR-head with large VR-person and generic-person models.
@@ -81,7 +81,7 @@ def main() -> None:
             f"Device: {args.device} | {detector.get_avg_inference_time():.1f} ms",
         ])
         cv2.imwrite(str(output_dir / f"{key}.png"), views[key])
-        records.append({"detector": key, "model": pt.Models.path_of(model),
+        records.append({"detector": key, "model": s2s.Models.path_of(model),
                         "class_counts": counts, "result": result.to_dict()})
         print(f"{key}: {len(result)} detection(s) {counts}")
 

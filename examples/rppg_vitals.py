@@ -10,7 +10,7 @@ the full pulse-analysis stack, all overlaid on one frame:
               (breaths/min).
 
 A single SegFace pass (``FaceSkinExtractor.analyze``) gives both the face parsing and
-the skin ROI. A single [`HeartRateEstimator`][physiotrack.signals.HeartRateEstimator]
+the skin ROI. A single [`HeartRateEstimator`][pysen2sem.signals.HeartRateEstimator]
 drives every panel via the shared-estimator pattern, so the rPPG is computed exactly
 once per frame: the estimator is updated once, and the HRV / respiration panels only
 ``refresh()`` their cached values. HRV needs a longer window than HR, so a 60 s window
@@ -30,11 +30,11 @@ import argparse
 from pathlib import Path
 
 import cv2
-from physiotrack.signals import (
+from pysen2sem.signals import (
     HeartRateEstimator, HeartRatePlotter, RPPGPlotter, HRVPlotter,
     RespirationPlotter, FaceSkinExtractor,
 )
-from physiotrack.capture import resolve_rotation, apply_rotation, open_video_writer
+from pysen2sem.capture import resolve_rotation, apply_rotation, open_video_writer
 
 
 def _panel(canvas, title, width):

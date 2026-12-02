@@ -5,26 +5,26 @@ Face detectors and the per-face analysis stages. See the
 
 ## Detectors
 
-::: physiotrack.Face
+::: pysen2sem.Face
 
-::: physiotrack.VRFace
+::: pysen2sem.VRFace
 
 ## Face stages
 
-::: physiotrack.FaceOrientation
+::: pysen2sem.FaceOrientation
 
-::: physiotrack.FaceLandmarks
+::: pysen2sem.FaceLandmarks
 
-::: physiotrack.FaceExpression
+::: pysen2sem.FaceExpression
 
-::: physiotrack.GazeEstimator
+::: pysen2sem.GazeEstimator
 
-::: physiotrack.FaceQuality
+::: pysen2sem.FaceQuality
 
-::: physiotrack.FaceRegions
+::: pysen2sem.FaceRegions
 
 ## Stage contract
 
-::: physiotrack.face.FaceStage
+::: pysen2sem.face.FaceStage
 
-::: physiotrack.face.check_stage_order
+::: pysen2sem.face.check_stage_order

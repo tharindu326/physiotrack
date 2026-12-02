@@ -1,11 +1,11 @@
 # Signals
 
-The `physiotrack.signals` subsystem turns tracked pixels into physiological and
+The `pysen2sem.signals` subsystem turns tracked pixels into physiological and
 biomechanical signals, and provides the DSP, metrics, and plotting utilities around
 them.
 
 ```python
-from physiotrack.signals import POS, HeartRateEstimator, compute_rom_angles, RPPGPlotter
+from pysen2sem.signals import POS, HeartRateEstimator, compute_rom_angles, RPPGPlotter
 ```
 
 | Module | What it provides |

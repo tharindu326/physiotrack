@@ -1,7 +1,7 @@
 """Signal-agreement metrics: correctness of the fixed phase/event functions."""
 import numpy as np
 
-from physiotrack.signals import phase_synchrony, event_synchronization
+from pysen2sem.signals import phase_synchrony, event_synchronization
 
 
 def test_phase_synchrony_in_phase_near_one_across_wrap():

@@ -1,16 +1,28 @@
-# Physiotrack
+# PySen2Sem (formerly Physiotrack)
 
-**Contactless human understanding from RGB video — one unified API.**
+**From sensing to semantics: sensor data about people, turned into information that
+intelligent systems can use.**
 
-Physiotrack turns ordinary monocular RGB video into interpretable human-state
+PySen2Sem, formerly **Physiotrack**, is the open-source framework of the Multimodal Sensing Lab (MMSLab),
+University of Oulu. It works as a layer between the sensors and the intelligent system
+that uses them: its input is what sensors record about a person, and its output is
+interpretable information about the body, the behavior and the state of that person.
+The project started as Physiotrack, a toolkit for camera-based physiological and
+motion analysis. We changed the name for two reasons. Other tools with names similar to Physiotrack
+exist. More importantly, the scope of the framework, which follows our research, is now
+broader than physiological tracking.
+The camera pipeline is the released core
+(see [Scope and direction](#scope-and-direction)).
+
+Today PySen2Sem turns ordinary monocular RGB video into interpretable human-state
 signals: person and face **detection**, 2D and 3D **pose**, instance and face-part
 **segmentation**, monocular **depth**, **head orientation / gaze**, multi-object
 **tracking**, and physiological / motion **signals** (rPPG heart rate, joint angles,
 clinical range-of-motion). Every subsystem works standalone through the same
-`.predict()` call, and the [`Video`][physiotrack.Video] orchestrator wires them into
+`.predict()` call, and the [`Video`][pysen2sem.Video] orchestrator wires them into
 an end-to-end pipeline.
 
-[![Physiotrack multi-task inference](images/vr_human_analysis.jpg)](https://youtu.be/DFVYfZCk3t4)
+[![PySen2Sem multi-task inference](images/vr_human_analysis.jpg)](https://youtu.be/DFVYfZCk3t4)
 
 <div class="grid" markdown>
 
@@ -25,8 +37,8 @@ an end-to-end pipeline.
 ## Install
 
 ```bash
-git clone https://github.com/tharindu326/physiotrack.git
-cd physiotrack
+git clone https://github.com/Multimodal-Sensing-Lab/pysen2sem.git
+cd pysen2sem
 pip install -e .
 ```
 
@@ -38,17 +50,17 @@ for PyTorch/CUDA setup and the optional video codec.
 
 ```python
 import cv2
-import physiotrack as pt
+import pysen2sem as s2s
 
 frame = cv2.imread("frame.png")
 
 # 1. Detect people
-det = pt.Detection.Person(conf=0.25, device="cpu")
-result = det.predict(frame)                 # -> pt.Result
+det = s2s.Detection.Person(conf=0.25, device="cpu")
+result = det.predict(frame)                 # -> s2s.Result
 cv2.imwrite("boxes.png", result.plot())
 
 # 2. Whole-body 2D pose (auto-detects people if no boxes given)
-pose = pt.Pose.Person()
+pose = s2s.Pose.Person()
 people = pose.predict(frame)
 wrist = people[0].keypoints.by_name("left_wrist")
 print(wrist.x, wrist.y, wrist.confidence)
@@ -140,6 +152,26 @@ Every predictor follows the same four-step rhythm — **configure the model →
 
 ---
 
+## Scope and direction
+
+PySen2Sem is under active development. This table separates what is released from what
+we are working on.
+
+| | Status | Content |
+|---|---|---|
+| **RGB video** | Released | Everything documented on this site |
+| **Face analysis** | Released, being extended | Additional face stages and their validation on public benchmarks |
+| **Other sensing modalities** | Planned | Depth and thermal cameras, radio-frequency sensors (radar, Wi-Fi), wearables, audio |
+| **Analysis modules** | Planned | Machine learning on the extracted signals: supervised and unsupervised learning, clustering |
+| **Outputs for AI systems** | Planned | Structured results that language models and agents can read directly |
+
+!!! note "Coming from Physiotrack?"
+    The Python package is now imported as `pysen2sem`. `import physiotrack` still works
+    and shows a deprecation warning, the environment variable `PHYSIOTRACK_HOME` is
+    still read, and an existing weight cache is reused, so current scripts run unchanged.
+
+---
+
 ## Example outputs
 
 ![Full multi-task pipeline overlay](images/full_inference_overlay.png)
@@ -156,16 +188,16 @@ drive the live blood-volume-pulse signal and the derived heart rate.*
 ---
 
 !!! info "Inputs & hardware"
-    Physiotrack consumes **monocular RGB** (BGR frames via OpenCV) — video files,
+    PySen2Sem consumes **monocular RGB** (BGR frames via OpenCV) — video files,
     RTSP streams, live cameras, or single images. Depth is *estimated* monocularly,
     not sensed. Runs on **CPU** (`device="cpu"`) or a **CUDA GPU** (`device=0` /
     `device="cuda"`); GPU acceleration is recommended for real-time use.
 
 !!! quote "Design philosophy"
-    **Send meaning, not pixels.** Physiotrack converts raw video into interpretable
+    **Send meaning, not pixels.** PySen2Sem converts raw sensor data into interpretable
     human-state features so downstream systems reason about *states*, not frames.
-    Developed at the Center for Machine Vision and Signal Processing (CMVS),
-    University of Oulu.
+    Developed at the Multimodal Sensing Lab (MMSLab), Center for Machine Vision and
+    Signal Analysis (CMVS), University of Oulu.
 
 ## Where to next
 

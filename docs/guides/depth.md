@@ -1,7 +1,7 @@
 # Depth
 
 Monocular depth estimation predicts a per-pixel depth map from a single RGB frame —
-no stereo rig or depth sensor required. Physiotrack wraps two backends —
+no stereo rig or depth sensor required. PySen2Sem wraps two backends —
 [Depth-Anything-V2](../model-zoo.md) (heavier, ViT-based) and
 [ZipDepth](../model-zoo.md) (lightweight, ~6M params) — giving you a dense
 `(H, W)` map you can normalize, colorize, or feed into 3D reasoning. Use it to add
@@ -9,13 +9,13 @@ a relative Z channel to 2D detections, build depth overlays, or gate
 foreground/background. Both backends produce **relative** (affine-invariant)
 depth, not metric distance.
 
-Presets live on [`Depth`][physiotrack.Depth]. Call [`predict`][physiotrack.Depth]
-(or the instance directly) to get a [`DepthResult`][physiotrack.DepthResult].
+Presets live on [`Depth`][pysen2sem.Depth]. Call [`predict`][pysen2sem.Depth]
+(or the instance directly) to get a [`DepthResult`][pysen2sem.DepthResult].
 
 ## Quick start
 
 ```python
-from physiotrack import Depth
+from pysen2sem import Depth
 import cv2
 
 frame = cv2.imread("frame.png")
@@ -37,15 +37,15 @@ head. See the [Model Zoo](../model-zoo.md) for download details.
 
 | Preset | Backend / variant | Speed / accuracy |
 | --- | --- | --- |
-| [`Depth.DepthAnythingV2Small`][physiotrack.Depth.DepthAnythingV2Small] | DA-V2 `vits` | Fastest DA-V2, least accurate. |
-| [`Depth.DepthAnythingV2Base`][physiotrack.Depth.DepthAnythingV2Base] | DA-V2 `vitb` | Balanced. |
-| [`Depth.DepthAnythingV2Large`][physiotrack.Depth.DepthAnythingV2Large] | DA-V2 `vitl` | Most accurate. |
-| [`Depth.ZipDepth`][physiotrack.Depth.ZipDepth] | ZipDepth `base` | Lightweight (~6M params), fast; GPU/server head. |
-| [`Depth.ZipDepthNPU`][physiotrack.Depth.ZipDepthNPU] | ZipDepth `npu` | ZipDepth with an NPU/CPU/mobile-friendly head. |
-| [`Depth.Custom`][physiotrack.Depth.Custom] | any | Run any validated `Models.Depth.*`. |
+| [`Depth.DepthAnythingV2Small`][pysen2sem.Depth.DepthAnythingV2Small] | DA-V2 `vits` | Fastest DA-V2, least accurate. |
+| [`Depth.DepthAnythingV2Base`][pysen2sem.Depth.DepthAnythingV2Base] | DA-V2 `vitb` | Balanced. |
+| [`Depth.DepthAnythingV2Large`][pysen2sem.Depth.DepthAnythingV2Large] | DA-V2 `vitl` | Most accurate. |
+| [`Depth.ZipDepth`][pysen2sem.Depth.ZipDepth] | ZipDepth `base` | Lightweight (~6M params), fast; GPU/server head. |
+| [`Depth.ZipDepthNPU`][pysen2sem.Depth.ZipDepthNPU] | ZipDepth `npu` | ZipDepth with an NPU/CPU/mobile-friendly head. |
+| [`Depth.Custom`][pysen2sem.Depth.Custom] | any | Run any validated `Models.Depth.*`. |
 
 ```python
-from physiotrack import Depth, Models
+from pysen2sem import Depth, Models
 
 # Lightweight ZipDepth
 depth = Depth.ZipDepth(device=0)
@@ -66,11 +66,11 @@ depth = Depth.Custom(model=Models.Depth.DepthAnythingV2.vitl, device=0)
 | `input_size` | `None` | Inference resolution. `None` uses the model's native size (518 for DA-V2, 384 for ZipDepth). For DA-V2 this is a square size; for ZipDepth it is the shorter-side length (aspect ratio preserved). |
 | `verbose` | `True` | Print initialization info. |
 
-See [`Depth`][physiotrack.Depth] for the full constructor signature.
+See [`Depth`][pysen2sem.Depth] for the full constructor signature.
 
 ## Working with results
 
-`predict` returns a [`DepthResult`][physiotrack.DepthResult] for a single frame
+`predict` returns a [`DepthResult`][pysen2sem.DepthResult] for a single frame
 (a `list[DepthResult]` for a batch). It exposes the raw map plus two derived views.
 
 ```python
@@ -81,7 +81,7 @@ result.normalized()       # (H, W) float min-max scaled to [0, 1]
 result.plot()             # colorized BGR image (uint8), inferno by default
 ```
 
-[`DepthResult.plot`][physiotrack.DepthResult.plot] min-max normalizes the map and
+[`DepthResult.plot`][pysen2sem.DepthResult.plot] min-max normalizes the map and
 applies an OpenCV colormap. Valid `colormap` names are `"inferno"`, `"viridis"`,
 `"magma"`, `"plasma"`, and `"jet"`; an unknown name falls back to `"inferno"`.
 

@@ -1,4 +1,4 @@
-from physiotrack import Pose, Video, Models, Detection, Tracker, TrackerConfig
+from pysen2sem import Pose, Video, Models, Detection, Tracker, TrackerConfig
 from pathlib import Path
 
 

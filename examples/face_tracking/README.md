@@ -1,8 +1,8 @@
 # Face tracking example
 
-This example detects faces in each video frame with [`physiotrack.Face`](../../docs/guides/face.md),
-associates the boxes over time with a [`physiotrack.Tracker`](../../docs/guides/tracking.md),
-and runs both through the core [`physiotrack.Video`](../../docs/guides/video.md)
+This example detects faces in each video frame with [`pysen2sem.Face`](../../docs/guides/face.md),
+associates the boxes over time with a [`pysen2sem.Tracker`](../../docs/guides/tracking.md),
+and runs both through the core [`pysen2sem.Video`](../../docs/guides/video.md)
 pipeline — the same composition pattern as `examples/pose_video.py` and
 `examples/tracker_aided_pose_video.py`. The annotated video shows face boxes,
 temporary track IDs, and trails.
@@ -55,7 +55,7 @@ image-generation model; the separate model used to animate or encode the supplie
 video was not recorded, so this example does not assign video generation to Nano
 Banana 2 itself.
 
-- **Purpose:** PhysioTrack includes the clip for open scientific research, software
+- **Purpose:** PySen2Sem includes the clip for open scientific research, software
   evaluation, testing, and documentation. It is not a real-person or biometric
   dataset.
 - **Asset licence:** The contributor dedicates any copyright and related rights they

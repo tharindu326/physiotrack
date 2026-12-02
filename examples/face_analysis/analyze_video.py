@@ -2,7 +2,7 @@
 """Face analysis over a video: tracked faces, their mesh and expression, and blinks.
 
 The core ``Video`` pipeline detects and tracks the faces and runs the face stages on
-every frame; the ``physiotrack.signals`` face functions then turn the per-frame results
+every frame; the ``pysen2sem.signals`` face functions then turn the per-frame results
 into a per-face table, blink events, blink rates and mouth movement.
 
 Usage:
@@ -19,7 +19,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-import physiotrack as pt
+import pysen2sem as s2s
 
 EXAMPLE_DIR = Path(__file__).resolve().parent
 DEFAULT_INPUT = EXAMPLE_DIR.parent / "face_tracking" / "data" / "students_face_tracking.mp4"
@@ -37,15 +37,15 @@ def main() -> None:
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
-    landmarks = pt.FaceLandmarks()
-    stages = [pt.FaceOrientation(device=args.device), landmarks, pt.FaceExpression(device=args.device)]
+    landmarks = s2s.FaceLandmarks()
+    stages = [s2s.FaceOrientation(device=args.device), landmarks, s2s.FaceExpression(device=args.device)]
     if args.gaze:
-        stages.append(pt.GazeEstimator(device=args.device))
+        stages.append(s2s.GazeEstimator(device=args.device))
 
-    video = pt.Video(
+    video = s2s.Video(
         source=args.input,
-        detector=pt.Face(device=args.device),                       # faces are the subjects
-        tracker=pt.Tracker(pt.TrackerConfig(tracker_type="ocsort", classes=[0],
+        detector=s2s.Face(device=args.device),                       # faces are the subjects
+        tracker=s2s.Tracker(s2s.TrackerConfig(tracker_type="ocsort", classes=[0],
                                             enable_subject_lock=False)),
         face_stages=stages,
         batch_size=args.batch_size,
@@ -56,9 +56,9 @@ def main() -> None:
                         args.output_dir / f"{stem}_faces.json")
     landmarks.close()
 
-    table = pt.signals.face_feature_sequence(results)
+    table = s2s.signals.face_feature_sequence(results)
     table.to_csv(args.output_dir / f"{stem}_face_features.csv", index=False)
-    windows = pt.signals.face_window_summary(results, window=5.0)
+    windows = s2s.signals.face_window_summary(results, window=5.0)
     windows.to_csv(args.output_dir / f"{stem}_face_windows.csv", index=False)
 
     print(f"\n{'face':>4} {'frames':>6} {'blinks':>6} {'blinks/min':>10} "
@@ -66,9 +66,9 @@ def main() -> None:
     for face_id, rows in table.groupby("detection_id"):
         if rows.ear.notna().sum() < 10:
             continue  # too few meshes (small or turned-away face) to measure blinks
-        blinks = pt.signals.detect_blinks(results, detection_id=face_id)
-        rate = pt.signals.blink_rate(results, detection_id=face_id)
-        mouth = pt.signals.mouth_movement(results, detection_id=face_id)
+        blinks = s2s.signals.detect_blinks(results, detection_id=face_id)
+        rate = s2s.signals.blink_rate(results, detection_id=face_id)
+        mouth = s2s.signals.mouth_movement(results, detection_id=face_id)
         expression = rows.expression.mode().iat[0] if rows.expression.notna().any() else "-"
         print(f"{face_id:>4} {len(rows):>6} {len(blinks):>6} {rate:>10.1f} "
               f"{mouth.mar_velocity.median():>11.3f} {expression:>11}")

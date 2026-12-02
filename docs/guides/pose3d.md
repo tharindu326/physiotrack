@@ -7,8 +7,8 @@ subject was facing the camera. This is the bridge from
 
 The pipeline has three stages, each usable on its own:
 
-1. **Lift 2D → 3D** with [`Pose3D`][physiotrack.pose.pose3D.Pose3D] (MotionBERT or DDHPose).
-2. **Canonicalize** the 3D poses with [`canonicalize_pose`][physiotrack.canonicalize_pose] / [`PoseCanonicalizer`][physiotrack.PoseCanonicalizer] (GEOMETRIC or 3DPCNet).
+1. **Lift 2D → 3D** with [`Pose3D`][pysen2sem.pose.pose3D.Pose3D] (MotionBERT or DDHPose).
+2. **Canonicalize** the 3D poses with [`canonicalize_pose`][pysen2sem.canonicalize_pose] / [`PoseCanonicalizer`][pysen2sem.PoseCanonicalizer] (GEOMETRIC or 3DPCNet).
 3. **Evaluate** against ground truth with MPJPE / PA-MPJPE / rotation-error metrics.
 
 All 3D poses use the **Human3.6M 17-joint** layout with the pelvis at index `0`,
@@ -17,20 +17,20 @@ and arrays have shape `(N, 17, 3)` — `N` frames, 17 joints, `(x, y, z)`.
 ## Quick start
 
 `Pose3D.predict` takes 2D keypoints **in memory** and returns a
-[`Pose3DResult`][physiotrack.Pose3DResult], like every other predictor. Feed it the
+[`Pose3DResult`][pysen2sem.Pose3DResult], like every other predictor. Feed it the
 `VideoResults` from a 2D pass and the keypoints never touch the filesystem:
 
 ```python
-import physiotrack as pt
+import pysen2sem as s2s
 
-View = pt.CanonicalView
+View = s2s.CanonicalView
 
 # 1. 2D pass
-results = pt.Video(source="clip.mp4", pose=pt.Pose.Person()).run()
+results = s2s.Video(source="clip.mp4", pose=s2s.Pose.Person()).run()
 
 # 2. lift to 3D
-pose3d = pt.Pose3D(
-    model=pt.Models.Pose3D.MotionBERT.mb_ft_h36m_global_lite,
+pose3d = s2s.Pose3D(
+    model=s2s.Models.Pose3D.MotionBERT.mb_ft_h36m_global_lite,
     device="cuda",
 )
 poses = pose3d.predict(
@@ -69,8 +69,8 @@ keypoints alongside the result — and, with `out_path`, writes the rendered `.m
 `.npy` array, and a `*_with_3d_keypoints.json`:
 
 ```python
-pose3d = pt.Pose3D(
-    model=pt.Models.Pose3D.MotionBERT.mb_ft_h36m_global_lite,
+pose3d = s2s.Pose3D(
+    model=s2s.Models.Pose3D.MotionBERT.mb_ft_h36m_global_lite,
     device="cuda",
     render_video=True,     # write a 3D .mp4 when out_path is set
     save_npy=True,         # write the raw (N,17,3) array as .npy
@@ -83,7 +83,7 @@ frames_data, poses = pose3d.predict_json(
 
 ## Available models
 
-### Lifting backends (`pt.Pose3D`)
+### Lifting backends (`s2s.Pose3D`)
 
 The backend is inferred from the model enum.
 
@@ -97,10 +97,10 @@ The backend is inferred from the model enum.
 === "MotionBERT"
 
     ```python
-    import physiotrack as pt
+    import pysen2sem as s2s
 
-    pose3d = pt.Pose3D(
-        model=pt.Models.Pose3D.MotionBERT.mb_ft_h36m_global_lite,
+    pose3d = s2s.Pose3D(
+        model=s2s.Models.Pose3D.MotionBERT.mb_ft_h36m_global_lite,
         device="cuda", clip_len=243,
     )
     poses = pose3d.predict(results, fps=30)
@@ -109,10 +109,10 @@ The backend is inferred from the model enum.
 === "DDHPose"
 
     ```python
-    import physiotrack as pt
+    import pysen2sem as s2s
 
-    pose3d = pt.Pose3D(
-        model=pt.Models.Pose3D.DDH.best,
+    pose3d = s2s.Pose3D(
+        model=s2s.Models.Pose3D.DDH.best,
         device="cuda",
         num_proposals=10, sampling_timesteps=5,
     )
@@ -133,7 +133,7 @@ See the [Model Zoo](../model-zoo.md) for weights and download details.
 
 Canonicalization reorients each 3D pose so the subject faces a fixed direction,
 removing global rotation. The four canonical views are the members of
-`pt.CanonicalView`: `FRONT`, `BACK`, `LEFT_SIDE`,
+`s2s.CanonicalView`: `FRONT`, `BACK`, `LEFT_SIDE`,
 `RIGHT_SIDE`.
 
 - **GEOMETRIC** fits a torso plane from the shoulder + hip joints, aligns its
@@ -143,25 +143,25 @@ removing global rotation. The four canonical views are the members of
   It supports the front view only — other views warn and fall back to front.
 
 The recommended entry point is the module-level
-[`canonicalize_pose`][physiotrack.canonicalize_pose], which dispatches to the
+[`canonicalize_pose`][pysen2sem.canonicalize_pose], which dispatches to the
 right method based on `model`:
 
 ```python
 import numpy as np
-import physiotrack as pt
+import pysen2sem as s2s
 
-Canon = pt.Models.Pose3D.Canonicalizer
+Canon = s2s.Models.Pose3D.Canonicalizer
 poses = np.random.randn(100, 17, 3)      # (N, 17, 3), H36M order
 
 # Geometric — any of the four views
-front = pt.canonicalize_pose(poses, model=Canon.Models.GEOMETRIC, view=Canon.View.FRONT)
-left  = pt.canonicalize_pose(poses, view="left_side")   # GEOMETRIC + string view
+front = s2s.canonicalize_pose(poses, model=Canon.Models.GEOMETRIC, view=Canon.View.FRONT)
+left  = s2s.canonicalize_pose(poses, view="left_side")   # GEOMETRIC + string view
 
 # Learned 3DPCNet (auto-downloads weights; front only)
-dpcnet = pt.canonicalize_pose(poses, model=Canon.Models._3DPCNetS2, view="front")
+dpcnet = s2s.canonicalize_pose(poses, model=Canon.Models._3DPCNetS2, view="front")
 
 # Also get the rotation matrices (N, 3, 3)
-canonical, rotation = pt.canonicalize_pose(
+canonical, rotation = s2s.canonicalize_pose(
     poses, model=Canon.Models.GEOMETRIC, view="front", return_rotation=True,
 )
 ```
@@ -181,7 +181,7 @@ You can canonicalize three ways:
 === "On an in-memory array"
 
     ```python
-    canonical = pt.canonicalize_pose(
+    canonical = s2s.canonicalize_pose(
         poses.poses, model=Canon.Models.GEOMETRIC, view=Canon.View.FRONT,
     )
     ```
@@ -190,13 +190,13 @@ You can canonicalize three ways:
 
     ```python
     # From a saved .npy array
-    canonical = pt.PoseCanonicalizer.process_npy_file(
+    canonical = s2s.PoseCanonicalizer.process_npy_file(
         "output/X3D.npy", output_path="output/X3D_canonical.npy",
         view=Canon.View.FRONT, model=Canon.Models.GEOMETRIC,
     )
 
     # Or from a detection-results JSON with keypoints_3d
-    data = pt.PoseCanonicalizer.process_json_file(
+    data = s2s.PoseCanonicalizer.process_json_file(
         "output/..._with_3d_keypoints.json", output_path="output/canonical.json",
         view="front", model=Canon.Models.GEOMETRIC,
     )
@@ -214,27 +214,27 @@ The [pose post-processing API](../api/pose-postprocessing.md) provides standard
 
 | Function | Measures |
 | --- | --- |
-| [`calculate_mpjpe`][physiotrack.calculate_mpjpe] | Mean Per Joint Position Error — unaligned Euclidean joint error. |
-| [`calculate_pampjpe`][physiotrack.calculate_pampjpe] | Procrustes-aligned MPJPE — rigid + scale aligned, isolates pose *shape*. |
-| [`calculate_rotation_error`][physiotrack.calculate_rotation_error] | Mean rotation error (`"frobenius"` default, or `"geodesic"` for a true angle). |
-| [`evaluate_pose_predictions`][physiotrack.evaluate_pose_predictions] | Bundles MPJPE + PA-MPJPE + per-joint stats, scaled (e.g. ×1000 → mm). |
-| [`evaluate_canonicalization`][physiotrack.evaluate_canonicalization] | The above plus a direct L2 pose error and (optional) rotation error. |
+| [`calculate_mpjpe`][pysen2sem.calculate_mpjpe] | Mean Per Joint Position Error — unaligned Euclidean joint error. |
+| [`calculate_pampjpe`][pysen2sem.calculate_pampjpe] | Procrustes-aligned MPJPE — rigid + scale aligned, isolates pose *shape*. |
+| [`calculate_rotation_error`][pysen2sem.calculate_rotation_error] | Mean rotation error (`"frobenius"` default, or `"geodesic"` for a true angle). |
+| [`evaluate_pose_predictions`][pysen2sem.evaluate_pose_predictions] | Bundles MPJPE + PA-MPJPE + per-joint stats, scaled (e.g. ×1000 → mm). |
+| [`evaluate_canonicalization`][pysen2sem.evaluate_canonicalization] | The above plus a direct L2 pose error and (optional) rotation error. |
 
 ```python
-import physiotrack as pt
+import pysen2sem as s2s
 
 preds = ...   # (N, 17, 3) predicted 3D poses
 gts   = ...   # (N, 17, 3) ground-truth 3D poses
 
-metrics = pt.evaluate_pose_predictions(preds, gts, scale=1000.0)  # meters -> mm
+metrics = s2s.evaluate_pose_predictions(preds, gts, scale=1000.0)  # meters -> mm
 print(f"MPJPE {metrics['mpjpe']:.2f} mm, PA-MPJPE {metrics['pampjpe']:.2f} mm")
 
 # Canonicalization quality, incl. rotation error
-canonical, rotation = pt.canonicalize_pose(
-    preds, model=pt.Models.Pose3D.Canonicalizer.Models.GEOMETRIC,
+canonical, rotation = s2s.canonicalize_pose(
+    preds, model=s2s.Models.Pose3D.Canonicalizer.Models.GEOMETRIC,
     view="front", return_rotation=True,
 )
-scores = pt.evaluate_canonicalization(
+scores = s2s.evaluate_canonicalization(
     canonical, gt_canonical,
     pred_rotation=rotation, gt_rotation=gt_rotation, scale=1000.0,
 )
@@ -250,7 +250,7 @@ print(scores["mpjpe"], scores.get("rotation_error_deg"))
 ## Recipes & tips
 
 !!! example "End-to-end: 2D → 3D"
-    Run a [`Pose`][physiotrack.Pose] predictor over your video (writing a
+    Run a [`Pose`][pysen2sem.Pose] predictor over your video (writing a
     `*_result.json`), then feed that JSON and the video into `Pose3D.predict`.
     See the [2D Pose guide](pose.md) for producing the JSON.
 
@@ -266,8 +266,8 @@ print(scores["mpjpe"], scores.get("rotation_error_deg"))
 
 ## See also
 
-- [`Pose3D`][physiotrack.pose.pose3D.Pose3D] — the lifting estimator.
-- [`PoseCanonicalizer`][physiotrack.PoseCanonicalizer] · [`canonicalize_pose`][physiotrack.canonicalize_pose] — canonicalization API.
+- [`Pose3D`][pysen2sem.pose.pose3D.Pose3D] — the lifting estimator.
+- [`PoseCanonicalizer`][pysen2sem.PoseCanonicalizer] · [`canonicalize_pose`][pysen2sem.canonicalize_pose] — canonicalization API.
 - [Pose post-processing API](../api/pose-postprocessing.md) — canonicalizer + evaluation metrics reference.
 - [2D Pose guide](pose.md) — produces the 2D keypoints/JSON this consumes.
 - [Model Zoo](../model-zoo.md) — MotionBERT, DDHPose, and 3DPCNet weights.

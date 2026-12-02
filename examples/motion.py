@@ -1,6 +1,6 @@
-from physiotrack import Pose, Video, Models, Detection, Tracker, TrackerConfig, Pose3D, PoseCanonicalizer, CanonicalView
-from physiotrack.pose import COCO_WHOLEBODY_NAMES, HUMAN26M_NAMES
-from physiotrack.signals import (
+from pysen2sem import Pose, Video, Models, Detection, Tracker, TrackerConfig, Pose3D, PoseCanonicalizer, CanonicalView
+from pysen2sem.pose import COCO_WHOLEBODY_NAMES, HUMAN26M_NAMES
+from pysen2sem.signals import (
     # motion: keypoint sequences, centroids, resampling
     extract_keypoint_sequence_3d, extract_keypoint_sequence_2d,
     add_body_centroid, add_head_centroid, add_pelvic_centroid,

@@ -5,24 +5,24 @@ evaluation metrics. See [3D Pose & Canonicalization](../guides/pose3d.md).
 
 ## Canonicalization
 
-::: physiotrack.PoseCanonicalizer
+::: pysen2sem.PoseCanonicalizer
 
-::: physiotrack.canonicalize_pose
+::: pysen2sem.canonicalize_pose
 
-::: physiotrack.CanonicalView
+::: pysen2sem.CanonicalView
 
-::: physiotrack.apply_3dpcnet_transform
+::: pysen2sem.apply_3dpcnet_transform
 
-::: physiotrack.reverse_3dpcnet_transform
+::: pysen2sem.reverse_3dpcnet_transform
 
 ## Evaluation metrics
 
-::: physiotrack.evaluate_pose_predictions
+::: pysen2sem.evaluate_pose_predictions
 
-::: physiotrack.evaluate_canonicalization
+::: pysen2sem.evaluate_canonicalization
 
-::: physiotrack.calculate_mpjpe
+::: pysen2sem.calculate_mpjpe
 
-::: physiotrack.calculate_pampjpe
+::: pysen2sem.calculate_pampjpe
 
-::: physiotrack.calculate_rotation_error
+::: pysen2sem.calculate_rotation_error

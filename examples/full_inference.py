@@ -3,7 +3,7 @@ Full inference pipeline: Detection -> Tracking -> Pose Estimation -> Segmentatio
 Processes a video and outputs all results overlaid on the same frame
 """
 
-from physiotrack import (Pose, Video, Models, Detection, Tracker, TrackerConfig, Segmentation,
+from pysen2sem import (Pose, Video, Models, Detection, Tracker, TrackerConfig, Segmentation,
                          VRFace, FaceOrientation, FaceLandmarks, FaceExpression,
                          GazeEstimator, FaceQuality, FaceRegions, Depth)
 from pathlib import Path

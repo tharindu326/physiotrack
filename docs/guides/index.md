@@ -1,16 +1,16 @@
 # Guides
 
-Task-focused guides for every Physiotrack capability. Each predictor follows the
+Task-focused guides for every PySen2Sem capability. Each predictor follows the
 same shape: pick a **preset**, call `predict(frame)` (or the instance directly),
 and read a [`Result`](../api/results.md) that renders its own overlay via
 `result.plot()`. Weights are auto-downloaded from Hugging Face on first use and
 cached.
 
 !!! tip "One mental model, every task"
-    All image predictors — [`Detection`][physiotrack.Detection],
-    [`Pose`][physiotrack.Pose], [`Segmentation`][physiotrack.Segmentation],
-    [`Face`][physiotrack.Face] — return a [`Result`][physiotrack.Result]. Depth
-    returns a [`DepthResult`][physiotrack.DepthResult]. Learn the result object once
+    All image predictors — [`Detection`][pysen2sem.Detection],
+    [`Pose`][pysen2sem.Pose], [`Segmentation`][pysen2sem.Segmentation],
+    [`Face`][pysen2sem.Face] — return a [`Result`][pysen2sem.Result]. Depth
+    returns a [`DepthResult`][pysen2sem.DepthResult]. Learn the result object once
     and it transfers everywhere.
 
 <div class="grid cards" markdown>
@@ -22,7 +22,7 @@ cached.
     Person, face, and VR object boxes with confidence and class labels.
 
     [:octicons-arrow-right-24: Detection guide](detection.md) ·
-    [VR example](https://github.com/tharindu326/physiotrack/tree/main/examples/vr_detection)
+    [VR example](https://github.com/Multimodal-Sensing-Lab/pysen2sem/tree/main/examples/vr_detection)
 
 - :material-run-fast:{ .lg .middle } **Pose Estimation (2D)**
 

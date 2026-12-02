@@ -7,46 +7,46 @@ a video they turn those measures into blinks, blink rate and mouth movement.
 
 Face analysis is built from two kinds of object:
 
-- **Face detectors** — [`Face`][physiotrack.Face] and the VR-tuned
-  [`VRFace`][physiotrack.VRFace] — return a [`Result`][physiotrack.Result] with
+- **Face detectors** — [`Face`][pysen2sem.Face] and the VR-tuned
+  [`VRFace`][pysen2sem.VRFace] — return a [`Result`][pysen2sem.Result] with
   `task="face"` whose instances are face boxes.
 - **Face stages** each add one property to every face they are given, and return the
   same faces with that field filled in. They chain, and the same objects plug into
-  [`Video`][physiotrack.Video] as `face_stages=[...]`.
+  [`Video`][pysen2sem.Video] as `face_stages=[...]`.
 
 | Stage | Adds | Model |
 | --- | --- | --- |
-| [`FaceOrientation`][physiotrack.FaceOrientation] | `orientation` — yaw / pitch / roll (deg) | 6DRepNet360 |
-| [`FaceLandmarks`][physiotrack.FaceLandmarks] | `keypoints` — 478-point `"FACEMESH"` | MediaPipe Face Landmarker |
-| [`FaceExpression`][physiotrack.FaceExpression] | `expression` — AffectNet category (+ valence / arousal) | EmotiEffLib EfficientNets |
-| [`GazeEstimator`][physiotrack.GazeEstimator] | `gaze` — 3D direction + angles | ETH-XGaze / MPIIFaceGaze / MPIIGaze |
-| [`FaceQuality`][physiotrack.FaceQuality] | `quality` — brightness, sharpness, size | none |
-| [`FaceRegions`][physiotrack.FaceRegions] | `regions` — visible face parts per box (skin, eyes, ...) | SegFace |
+| [`FaceOrientation`][pysen2sem.FaceOrientation] | `orientation` — yaw / pitch / roll (deg) | 6DRepNet360 |
+| [`FaceLandmarks`][pysen2sem.FaceLandmarks] | `keypoints` — 478-point `"FACEMESH"` | MediaPipe Face Landmarker |
+| [`FaceExpression`][pysen2sem.FaceExpression] | `expression` — AffectNet category (+ valence / arousal) | EmotiEffLib EfficientNets |
+| [`GazeEstimator`][pysen2sem.GazeEstimator] | `gaze` — 3D direction + angles | ETH-XGaze / MPIIFaceGaze / MPIIGaze |
+| [`FaceQuality`][pysen2sem.FaceQuality] | `quality` — brightness, sharpness, size | none |
+| [`FaceRegions`][pysen2sem.FaceRegions] | `regions` — visible face parts per box (skin, eyes, ...) | SegFace |
 
 !!! info "Install the face extra"
     Detection, orientation and quality need nothing beyond the base install.
     `FaceLandmarks`, `FaceExpression` and `GazeEstimator` need
-    `pip install "physiotrack[face]"`, which adds MediaPipe, ONNX Runtime and
+    `pip install "pysen2sem[face]"`, which adds MediaPipe, ONNX Runtime and
     safetensors.
 
 ## Quick start
 
 ```python
-import physiotrack as pt
-from physiotrack.core.predictor import load_image
+import pysen2sem as s2s
+from pysen2sem.core.predictor import load_image
 
 image = load_image("photo.jpg")
 
-faces = pt.Face()(image)                          # Result(task="face"): face boxes
-faces = pt.FaceOrientation()(image, faces)        # + orientation
-faces = pt.FaceLandmarks()(image, faces)          # + 478-point face mesh
-faces = pt.FaceExpression()(image, faces)         # + expression
-faces = pt.GazeEstimator()(image, faces)          # + gaze (needs the mesh)
-faces = pt.FaceQuality()(image, faces)            # + quality
+faces = s2s.Face()(image)                          # Result(task="face"): face boxes
+faces = s2s.FaceOrientation()(image, faces)        # + orientation
+faces = s2s.FaceLandmarks()(image, faces)          # + 478-point face mesh
+faces = s2s.FaceExpression()(image, faces)         # + expression
+faces = s2s.GazeEstimator()(image, faces)          # + gaze (needs the mesh)
+faces = s2s.FaceQuality()(image, faces)            # + quality
 
 for face in faces:
     print(face.orientation, face.expression["label"], face.gaze["yaw"])
-    print(pt.signals.eye_aspect_ratio(face))      # {'left': .., 'right': .., 'mean': ..}
+    print(s2s.signals.eye_aspect_ratio(face))      # {'left': .., 'right': .., 'mean': ..}
 
 faces.save("faces.png")                           # boxes, head axes, mesh, gaze, labels
 ```
@@ -57,8 +57,8 @@ faces.save("faces.png")                           # boxes, head axes, mesh, gaze
 
 | Preset | Backend model | Description |
 | --- | --- | --- |
-| [`Face`][physiotrack.Face] | `Models.Detection.YOLO.FACE.m_face` | General-purpose YOLO face detector (`n_face`, `m_face`, `l_face`). |
-| [`VRFace`][physiotrack.VRFace] | `Models.Detection.YOLO.VRFACE.l_vrface` | YOLOv12l-face tuned for VR headsets; robust to HMD occlusion. |
+| [`Face`][pysen2sem.Face] | `Models.Detection.YOLO.FACE.m_face` | General-purpose YOLO face detector (`n_face`, `m_face`, `l_face`). |
+| [`VRFace`][pysen2sem.VRFace] | `Models.Detection.YOLO.VRFACE.l_vrface` | YOLOv12l-face tuned for VR headsets; robust to HMD occlusion. |
 
 Both take the standard detector arguments (`conf=0.25`, `iou=0.45`, `classes`,
 `device`, `verbose`).
@@ -154,7 +154,7 @@ mesh.xy                                # (478, 2) pixel coordinates
 
 faces.to_dict()                        # face meshes flagged, omitted (large)
 faces.to_dict(include_arrays=True)     # ... or included
-pt.Result.from_dict(data)              # back to objects
+s2s.Result.from_dict(data)              # back to objects
 ```
 
 Face-mesh points use MediaPipe's numbering and the subject's own left and right. Only
@@ -162,18 +162,18 @@ the points the library measures have semantic names; the rest are `facemesh_<id>
 
 ### Faces in a video
 
-Pass the stages to [`Video`][physiotrack.Video]. Faces come from one of two places:
+Pass the stages to [`Video`][pysen2sem.Video]. Faces come from one of two places:
 
 ```python
 # 1. Faces of tracked people: each face gets the track id of its person.
-video = pt.Video("clip.mp4",
-                 detector=pt.Detection.Person(), tracker=pt.Tracker(),
-                 pose=..., face=pt.Face(),
-                 face_stages=[pt.FaceOrientation(), pt.FaceLandmarks()])
+video = s2s.Video("clip.mp4",
+                 detector=s2s.Detection.Person(), tracker=s2s.Tracker(),
+                 pose=..., face=s2s.Face(),
+                 face_stages=[s2s.FaceOrientation(), s2s.FaceLandmarks()])
 
 # 2. The faces themselves are the tracked subjects.
-video = pt.Video("clip.mp4", detector=pt.Face(), tracker=pt.Tracker(),
-                 face_stages=[pt.FaceLandmarks(), pt.FaceExpression()])
+video = s2s.Video("clip.mp4", detector=s2s.Face(), tracker=s2s.Tracker(),
+                 face_stages=[s2s.FaceLandmarks(), s2s.FaceExpression()])
 
 results = video.run()
 results[0].faces                        # Result(task="face") of frame 0
@@ -186,27 +186,27 @@ and saved under `"faces"` in its JSON.
 Then use the face signals on the `VideoResults`:
 
 ```python
-df = pt.signals.face_feature_sequence(results)          # one row per face per frame
-blinks = pt.signals.detect_blinks(results, detection_id=1)
-rate = pt.signals.blink_rate(results, detection_id=1)    # blinks / min
-mouth = pt.signals.mouth_movement(results, detection_id=1)
-windows = pt.signals.face_window_summary(results, window=5.0)   # per-face 5-s stats
+df = s2s.signals.face_feature_sequence(results)          # one row per face per frame
+blinks = s2s.signals.detect_blinks(results, detection_id=1)
+rate = s2s.signals.blink_rate(results, detection_id=1)    # blinks / min
+mouth = s2s.signals.mouth_movement(results, detection_id=1)
+windows = s2s.signals.face_window_summary(results, window=5.0)   # per-face 5-s stats
 ```
 
 See [Face signals](signals.md#face-signals) for the definitions.
 
 ### Facial regions
 
-[`FaceRegions`][physiotrack.FaceRegions] parses each face with SegFace and reports the
+[`FaceRegions`][pysen2sem.FaceRegions] parses each face with SegFace and reports the
 share of its box per face part — how much is visible skin, hair, glasses, a hat:
 
 ```python
-faces = pt.FaceRegions()(image, faces)
+faces = s2s.FaceRegions()(image, faces)
 faces[0].regions["fractions"].get("skin", 0.0)  # share of the box that is skin
 ```
 
 For the frame-level parsing and its colour overlay, use
-[`Segmentation.Face`][physiotrack.Segmentation].
+[`Segmentation.Face`][pysen2sem.Segmentation].
 
 ## Recipes & tips
 
@@ -225,7 +225,7 @@ For the frame-level parsing and its colour overlay, use
 
 ## Runnable examples
 
-- [`examples/face_analysis/`](https://github.com/tharindu326/physiotrack/tree/main/examples/face_analysis)
+- [`examples/face_analysis/`](https://github.com/Multimodal-Sensing-Lab/pysen2sem/tree/main/examples/face_analysis)
   — every stage on an image, and a video run with per-face blinks and mouth movement.
 - [Face Detection & Tracking Examples](face-examples.md) — detection, CPU vs GPU,
   tracking, and their output schemas.

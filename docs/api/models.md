@@ -5,4 +5,4 @@ as `Models.<Task>.<Backend>.<Enum>.<member>` and their value is the weight filen
 `Models.download_model(...)` fetches weights from Hugging Face on demand. For the full
 catalog of available weights and metrics, see the [Model Zoo](../model-zoo.md).
 
-::: physiotrack.Models
+::: pysen2sem.Models

@@ -3,21 +3,21 @@
 Digital filtering and detrending for 1-D and multi-channel signals (e.g. BVP traces,
 joint-angle time series). Cutoffs are in Hz; pass the sampling rate `fs`.
 
-::: physiotrack.signals.bandpass_filter
+::: pysen2sem.signals.bandpass_filter
 
 
-::: physiotrack.signals.bandpass_firwin
+::: pysen2sem.signals.bandpass_firwin
 
-::: physiotrack.signals.highpass_filter
+::: pysen2sem.signals.highpass_filter
 
-::: physiotrack.signals.lowpass_filter
+::: pysen2sem.signals.lowpass_filter
 
-::: physiotrack.signals.notch_filter
+::: pysen2sem.signals.notch_filter
 
-::: physiotrack.signals.detrend_advanced
+::: pysen2sem.signals.detrend_advanced
 
-::: physiotrack.signals.zero_mean_std_norm
+::: pysen2sem.signals.zero_mean_std_norm
 
-::: physiotrack.signals.zero_mean_std_norm_1ch
+::: pysen2sem.signals.zero_mean_std_norm_1ch
 
-::: physiotrack.signals.signaltonoise_dB
+::: pysen2sem.signals.signaltonoise_dB

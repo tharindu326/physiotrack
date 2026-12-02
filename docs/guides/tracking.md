@@ -2,12 +2,12 @@
 
 Tracking turns per-frame detection boxes into **persistent tracks** — each subject
 keeps the same integer `id` across frames, so you can follow a person through a
-clip, draw movement trails, or lock onto a single subject. Physiotrack wraps four
+clip, draw movement trails, or lock onto a single subject. PySen2Sem wraps four
 interchangeable tracking backends behind one API: you feed a frame plus that
-frame's detections and get back a [`TrackResult`][physiotrack.TrackResult] whose
+frame's detections and get back a [`TrackResult`][pysen2sem.TrackResult] whose
 instances carry stable ids.
 
-Tracking is detection-driven: run a [`Detection`][physiotrack.Detection] model
+Tracking is detection-driven: run a [`Detection`][pysen2sem.Detection] model
 first, then pass its boxes to the tracker. For a fully wired video pipeline
 (detect → pose → track → overlay) see the [Video Pipeline guide](video.md).
 
@@ -16,10 +16,10 @@ first, then pass its boxes to the tracker. For a fully wired video pipeline
 ```python
 import numpy as np
 import cv2
-import physiotrack as pt
+import pysen2sem as s2s
 
-det = pt.Detection.Person(device=0)
-tracker = pt.Tracker(pt.TrackerConfig(tracker="ocsort", classes=[0]))
+det = s2s.Detection.Person(device=0)
+tracker = s2s.Tracker(s2s.TrackerConfig(tracker="ocsort", classes=[0]))
 
 cap = cv2.VideoCapture("clip.mp4")
 while True:
@@ -34,7 +34,7 @@ while True:
         dtype=np.float32,
     ).reshape(-1, 6)
 
-    track_result = tracker.track(frame, detections)   # -> pt.TrackResult
+    track_result = tracker.track(frame, detections)   # -> s2s.TrackResult
     print(track_result.ids)                            # e.g. [1, 2, 5]
 
     annotated = track_result.plot()                    # tracker overlay (BGR)
@@ -45,16 +45,16 @@ cap.release()
 ```
 
 !!! warning "`track()` expects an `(N, 6)` NumPy array"
-    [`Tracker.track`][physiotrack.Tracker.track] filters detections by class with
+    [`Tracker.track`][pysen2sem.Tracker.track] filters detections by class with
     `detections[:, 5]`, so it needs a NumPy array shaped `(N, 6)` —
     `[x1, y1, x2, y2, conf, cls]` — **not** a `dict`. Do not pass
     `det.predict(frame).to_dict()` (that returns a dict). Build the array from the
-    [`Result`][physiotrack.Result] instances as shown above.
+    [`Result`][pysen2sem.Result] instances as shown above.
 
 ## Available backends
 
 The backend is chosen by
-[`TrackerConfig.tracker_type`][physiotrack.TrackerConfig] (case-insensitive; you
+[`TrackerConfig.tracker_type`][pysen2sem.TrackerConfig] (case-insensitive; you
 can also pass the friendly alias `tracker=`). OC-SORT is the default.
 
 | `tracker_type` | Backend | Appearance model | Notes |
@@ -67,41 +67,41 @@ can also pass the friendly alias `tracker=`). OC-SORT is the default.
 === "OC-SORT (default)"
 
     ```python
-    cfg = pt.TrackerConfig(tracker="ocsort", classes=[0])
-    tracker = pt.Tracker(cfg)
+    cfg = s2s.TrackerConfig(tracker="ocsort", classes=[0])
+    tracker = s2s.Tracker(cfg)
     ```
 
 === "ByteTrack"
 
     ```python
-    cfg = pt.TrackerConfig(tracker="bytetrack", classes=[0])
-    tracker = pt.Tracker(cfg)
+    cfg = s2s.TrackerConfig(tracker="bytetrack", classes=[0])
+    tracker = s2s.Tracker(cfg)
     ```
 
 === "StrongSORT"
 
     ```python
     # Appearance ReID; set device="cuda" for the OSNet network.
-    cfg = pt.TrackerConfig(tracker="strongsort", classes=[0], device="cuda")
-    tracker = pt.Tracker(cfg)
+    cfg = s2s.TrackerConfig(tracker="strongsort", classes=[0], device="cuda")
+    tracker = s2s.Tracker(cfg)
     ```
 
 === "BoostTrack"
 
     ```python
-    cfg = pt.TrackerConfig(tracker="boosttrack", classes=[0])
-    tracker = pt.Tracker(cfg)
+    cfg = s2s.TrackerConfig(tracker="boosttrack", classes=[0])
+    tracker = s2s.Tracker(cfg)
     ```
 
 !!! info "Only the selected backend's hyper-parameters are used"
     Every backend has its own set of fields on the config (all prefixed with the
     backend name). The others remain settable but are ignored at runtime, so it is
-    safe to keep a single [`TrackerConfig`][physiotrack.TrackerConfig] around and
+    safe to keep a single [`TrackerConfig`][pysen2sem.TrackerConfig] around and
     just flip `tracker_type`.
 
 ## The detect → track loop
 
-Call [`track`][physiotrack.Tracker.track] **once per frame, in order**:
+Call [`track`][pysen2sem.Tracker.track] **once per frame, in order**:
 
 ```python
 track_result = tracker.track(frame, detections)
@@ -110,21 +110,21 @@ track_result = tracker.track(frame, detections)
 - `frame` — the current BGR frame `(H, W, 3)`. Used by appearance-based backends
   (StrongSORT) and for rendering the overlay.
 - `detections` — an `(N, 6)` array, rows `[x1, y1, x2, y2, conf, cls]`. Rows whose
-  `cls` is not in [`TrackerConfig.classes`][physiotrack.TrackerConfig] are dropped
+  `cls` is not in [`TrackerConfig.classes`][pysen2sem.TrackerConfig] are dropped
   before tracking (default `classes=[0]`, the COCO "person" class).
 
 !!! tip "A Tracker is stateful — one instance per video stream"
     The tracker holds Kalman state, track history, id counters and (optionally)
     the locked subject between calls. Create **one**
-    [`Tracker`][physiotrack.Tracker] per video and feed it frames in order. Reusing
+    [`Tracker`][pysen2sem.Tracker] per video and feed it frames in order. Reusing
     a tracker across unrelated clips will carry stale state; construct a fresh one
     for each stream.
 
 ## Working with results
 
-[`track`][physiotrack.Tracker.track] returns a
-[`TrackResult`][physiotrack.TrackResult] that behaves like a sequence of tracked
-[`Instance`][physiotrack.Instance] objects:
+[`track`][pysen2sem.Tracker.track] returns a
+[`TrackResult`][pysen2sem.TrackResult] that behaves like a sequence of tracked
+[`Instance`][pysen2sem.Instance] objects:
 
 ```python
 track_result = tracker.track(frame, detections)
@@ -147,7 +147,7 @@ copy of your own frame instead: `track_result.plot(frame, color=(0, 255, 0))`. S
 
 ## Configuration groups
 
-[`TrackerConfig`][physiotrack.TrackerConfig] carries ~46 fields. They fall into a
+[`TrackerConfig`][pysen2sem.TrackerConfig] carries ~46 fields. They fall into a
 few groups; a summary follows — see the full [Tracking API](../api/tracking.md)
 for every field and default.
 
@@ -165,7 +165,7 @@ Settings can be passed as constructor kwargs or set as attributes afterwards (bo
 may be mixed); an unknown keyword raises `TypeError`, guarding against typos:
 
 ```python
-cfg = pt.TrackerConfig(tracker="ocsort", classes=[0])  # constructor kwargs
+cfg = s2s.TrackerConfig(tracker="ocsort", classes=[0])  # constructor kwargs
 cfg.debug_mode = True                                   # attribute assignment
 print(cfg)                                              # inspect resolved settings
 ```
@@ -184,10 +184,10 @@ print(cfg)                                              # inspect resolved setti
 
 ## See also
 
-- [Tracking API reference](../api/tracking.md) — [`Tracker`][physiotrack.Tracker],
-  [`TrackerConfig`][physiotrack.TrackerConfig] and all ~46 config fields.
+- [Tracking API reference](../api/tracking.md) — [`Tracker`][pysen2sem.Tracker],
+  [`TrackerConfig`][pysen2sem.TrackerConfig] and all ~46 config fields.
 - [Video Pipeline guide](video.md) — run detection + tracking + pose end-to-end.
 - [Detection guide](detection.md) — produce the boxes the tracker consumes.
-- [Result objects](../api/results.md) — [`TrackResult`][physiotrack.TrackResult]
-  and [`Instance`][physiotrack.Instance].
+- [Result objects](../api/results.md) — [`TrackResult`][pysen2sem.TrackResult]
+  and [`Instance`][pysen2sem.Instance].
 - [Model Zoo](../model-zoo.md) — detection weights that feed the tracker.

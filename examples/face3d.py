@@ -10,8 +10,8 @@ Usage:
 """
 import argparse
 
-import physiotrack as pt
-from physiotrack.core.predictor import load_image
+import pysen2sem as s2s
+from pysen2sem.core.predictor import load_image
 
 
 def main():
@@ -24,8 +24,8 @@ def main():
     args = parser.parse_args()
 
     image = load_image(args.image)
-    faces = pt.VRFace(device=args.device)(image)
-    faces = pt.FaceOrientation(model=pt.Models.Face.Orientation.VR, device=args.device)(image, faces)
+    faces = s2s.VRFace(device=args.device)(image)
+    faces = s2s.FaceOrientation(model=s2s.Models.Face.Orientation.VR, device=args.device)(image, faces)
 
     for index, face in enumerate(faces):
         o = face.orientation

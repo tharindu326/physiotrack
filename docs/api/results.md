@@ -12,15 +12,15 @@ inference output can be drawn many ways without re-running the model.
 [`Pose3DResult`](#pose3dresult) holding the whole `(N, 17, 3)` sequence.
 
 Video processing preserves this object model rather than degrading to plain
-dictionaries: [`Video.run()`][physiotrack.Video.run] returns a
+dictionaries: [`Video.run()`][pysen2sem.Video.run] returns a
 [`VideoResults`](#videoresults) sequence of [`FrameResult`](#frameresult), each of
 which still exposes its subjects as `Instance` objects. Every result type carries a
 [`ResultMeta`](#resultmeta) and round-trips through `to_dict()` / `from_dict()`.
 
 ## Serialized vocabulary
 
-[`Result.to_dict()`][physiotrack.Result.to_dict] and
-[`TrackResult.to_dict()`][physiotrack.TrackResult.to_dict] both store subjects under
+[`Result.to_dict()`][pysen2sem.Result.to_dict] and
+[`TrackResult.to_dict()`][pysen2sem.TrackResult.to_dict] both store subjects under
 `"instances"`. A serialized instance uses the same names as the Python object:
 `box`, `confidence`, `cls`, `cls_name`, and—when present—`id`, `keypoints`, `mask`,
 and the face fields `orientation`, `expression`, `gaze` and `quality`. Older examples
@@ -34,40 +34,40 @@ faces were analysed — `faces`, itself a serialized face `Result`.
 
 ## Result
 
-::: physiotrack.Result
+::: pysen2sem.Result
 
 ## Instance
 
-::: physiotrack.Instance
+::: pysen2sem.Instance
 
 ## Keypoints
 
-::: physiotrack.Keypoints
+::: pysen2sem.Keypoints
 
 ## Keypoint
 
-::: physiotrack.Keypoint
+::: pysen2sem.Keypoint
 
 ## DepthResult
 
-::: physiotrack.DepthResult
+::: pysen2sem.DepthResult
 
 ## TrackResult
 
-::: physiotrack.TrackResult
+::: pysen2sem.TrackResult
 
 ## Pose3DResult
 
-::: physiotrack.Pose3DResult
+::: pysen2sem.Pose3DResult
 
 ## FrameResult
 
-::: physiotrack.FrameResult
+::: pysen2sem.FrameResult
 
 ## VideoResults
 
-::: physiotrack.VideoResults
+::: pysen2sem.VideoResults
 
 ## ResultMeta
 
-::: physiotrack.ResultMeta
+::: pysen2sem.ResultMeta

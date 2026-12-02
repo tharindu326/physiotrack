@@ -51,16 +51,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 
-      - name: Install physiotrack with test and face extras
+      - name: Install pysen2sem with test and face extras
         run: pip install -e ".[test,face]"
 
       - name: Cache model weights
         # The face-stage tests run the real (small) landmark, expression and gaze
-        # models; caching PHYSIOTRACK_HOME downloads them once per key, not per run.
+        # models; caching PYSEN2SEM_HOME downloads them once per key, not per run.
         uses: actions/cache@v4
         with:
-          path: ~/.cache/physiotrack
-          key: physiotrack-weights-${{ hashFiles('src/physiotrack/models.py') }}
+          path: ~/.cache/pysen2sem
+          key: pysen2sem-weights-${{ hashFiles('src/pysen2sem/models.py') }}
 
       - name: Verify the NeuroKit2 reference implementation is present
         # The HRV and artefact-correction tests cross-check against NeuroKit2 behind
@@ -74,7 +74,7 @@ jobs:
         run: python -c "import cv2, mediapipe, onnxruntime, safetensors; print('cv2', cv2.__version__, 'mediapipe', mediapipe.__version__)"
 
       - name: Run tests
-        run: pytest -q --cov=physiotrack --cov-report=term-missing --cov-report=xml
+        run: pytest -q --cov=pysen2sem --cov-report=term-missing --cov-report=xml
 
       - name: Fail if any test was skipped unexpectedly
         # A skip here means an optional dependency vanished from the test extra,

@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from physiotrack.core.predictor import PredictorMixin, as_frames, load_image
+from pysen2sem.core.predictor import PredictorMixin, as_frames, load_image
 
 
 @pytest.fixture
@@ -48,7 +48,7 @@ class TestLoadImage:
         # message should say where video belongs instead of just "could not decode".
         bad = tmp_path / "clip.mp4"
         bad.write_bytes(b"not really a video")
-        with pytest.raises(ValueError, match="physiotrack.Video"):
+        with pytest.raises(ValueError, match="pysen2sem.Video"):
             load_image(bad)
 
 
@@ -139,12 +139,12 @@ class TestEveryPredictorFollowsTheContract:
 
     @staticmethod
     def _bases():
-        from physiotrack.depth.depth import DepthBase
-        from physiotrack.detect.detect import _DetectionAPI
-        from physiotrack.face import (FaceExpression, FaceLandmarks, FaceOrientation,
+        from pysen2sem.depth.depth import DepthBase
+        from pysen2sem.detect.detect import _DetectionAPI
+        from pysen2sem.face import (FaceExpression, FaceLandmarks, FaceOrientation,
                                       FaceQuality, FaceRegions, FaceStage, GazeEstimator)
-        from physiotrack.pose.pose import PoseBase
-        from physiotrack.segment.segment import SegmentationBase
+        from pysen2sem.pose.pose import PoseBase
+        from pysen2sem.segment.segment import SegmentationBase
         return [_DetectionAPI, PoseBase, SegmentationBase, DepthBase, FaceStage,
                 FaceOrientation, FaceLandmarks, FaceExpression, GazeEstimator, FaceQuality,
                 FaceRegions]
@@ -179,7 +179,7 @@ class TestEveryPredictorFollowsTheContract:
         `track(frame, detections)` is the honest signature. This is asserted rather than
         left implicit so nobody "unifies" it into predict() by mistake.
         """
-        from physiotrack.trackers.track import Tracker
+        from pysen2sem.trackers.track import Tracker
 
         assert hasattr(Tracker, "track")
         assert not issubclass(Tracker, PredictorMixin)
@@ -192,7 +192,7 @@ def _stub_stage(provides="quality", requires=(), delay=0.0):
     """A stub face stage: numbers the faces it sees and records every call."""
     import time
 
-    from physiotrack.face import FaceStage
+    from pysen2sem.face import FaceStage
 
     class Stub(FaceStage):
         def __init__(self):
@@ -209,11 +209,11 @@ def _stub_stage(provides="quality", requires=(), delay=0.0):
 
 
 def _faces(boxes, ids=None, **fields):
-    import physiotrack as pt
+    import pysen2sem as s2s
 
     ids = ids or [None] * len(boxes)
-    return pt.Result(orig_img=np.zeros((100, 100, 3), np.uint8), task="face", instances=[
-        pt.Instance(box=np.asarray(b, np.float32), id=i, confidence=0.9, **fields)
+    return s2s.Result(orig_img=np.zeros((100, 100, 3), np.uint8), task="face", instances=[
+        s2s.Instance(box=np.asarray(b, np.float32), id=i, confidence=0.9, **fields)
         for b, i in zip(boxes, ids)])
 
 
@@ -253,12 +253,12 @@ class TestFaceStageContract:
         assert len(out) == 1 and out[0].box.tolist() == [0, 0, 100, 100]
 
     def test_accepts_plain_boxes_and_track_results(self):
-        import physiotrack as pt
+        import pysen2sem as s2s
 
         stage = _stub_stage()
         assert len(stage(self.frame, np.array([[0, 0, 10, 10], [1, 1, 5, 5]]))) == 2
         assert len(stage(self.frame, np.empty((0, 4)))) == 0
-        tracked = pt.TrackResult(instances=[pt.Instance(id=4, box=np.array([0, 0, 9, 9.]))],
+        tracked = s2s.TrackResult(instances=[s2s.Instance(id=4, box=np.array([0, 0, 9, 9.]))],
                                  orig_img=self.frame, rendered=self.frame, raw=[])
         assert stage(self.frame, tracked)[0].id == 4
 
@@ -278,7 +278,7 @@ class TestFaceStageContract:
         assert stage.get_avg_fps() == pytest.approx(1000.0 / stage.get_avg_inference_time())
 
     def test_stage_order_is_checked(self):
-        from physiotrack.face import check_stage_order
+        from pysen2sem.face import check_stage_order
 
         mesh = _stub_stage(provides="landmarks")
         gaze = _stub_stage(provides="gaze", requires=("landmarks",))
@@ -291,7 +291,7 @@ class TestFaceStageContract:
             check_stage_order([object()])
 
     def test_gaze_refuses_faces_without_a_mesh(self):
-        from physiotrack.face import GazeEstimator
+        from pysen2sem.face import GazeEstimator
 
         stage = object.__new__(GazeEstimator)   # the check needs no model
         with pytest.raises(ValueError, match="FACEMESH"):
@@ -314,16 +314,16 @@ def selfie():
 
 class TestFaceStagesOnRealWeights:
     def test_orientation_regression(self, selfie):
-        import physiotrack as pt
+        import pysen2sem as s2s
 
-        faces = pt.FaceOrientation()(selfie, _SELFIE_BOXES)
+        faces = s2s.FaceOrientation()(selfie, _SELFIE_BOXES)
         got = [[f.orientation[k] for k in ("yaw", "pitch", "roll")] for f in faces]
         assert np.allclose(got, [[11.39, 9.44, -3.96], [-9.02, 8.10, -7.83]], atol=0.5)
 
     def test_landmarks_are_a_478_point_mesh_with_anatomical_sides(self, selfie):
-        import physiotrack as pt
+        import pysen2sem as s2s
 
-        stage = pt.FaceLandmarks()
+        stage = s2s.FaceLandmarks()
         faces = stage(selfie, _SELFIE_BOXES)
         stage.close()
         assert faces.architecture == "FACEMESH"
@@ -334,16 +334,16 @@ class TestFaceStagesOnRealWeights:
             left, right = mesh.by_name("left_iris_center"), mesh.by_name("right_iris_center")
             # The subject's left eye appears on the image right.
             assert x1 < right.x < left.x < x2 and y1 < left.y < y2
-            assert 0.15 < pt.signals.eye_aspect_ratio(face)["mean"] < 0.45
+            assert 0.15 < s2s.signals.eye_aspect_ratio(face)["mean"] < 0.45
         stage.close()                                   # releasing twice is harmless
 
     def test_landmarks_never_take_a_neighbouring_face(self, selfie):
-        import physiotrack as pt
+        import pysen2sem as s2s
 
         # A box between the two faces: its padded crop holds half of each face, so the
         # landmarker may find one of them -- whose centre lies outside this box.
         between = np.array([[700, 640, 960, 1200]], np.float32)
-        stage = pt.FaceLandmarks()
+        stage = s2s.FaceLandmarks()
         faces = stage(selfie, np.vstack([_SELFIE_BOXES, between]))
         stage.close()
         assert faces[2].keypoints is None
@@ -353,7 +353,7 @@ class TestFaceStagesOnRealWeights:
             assert x1 < centre[0] < x2 and y1 < centre[1] < y2
 
     def test_mesh_ownership_rule(self):
-        from physiotrack.face.landmarks import _mesh_belongs
+        from pysen2sem.face.landmarks import _mesh_belongs
 
         box, neighbour = [0, 0, 100, 100], [60, 0, 160, 100]
         assert _mesh_belongs([30, 50], box, [neighbour])         # only in its own box
@@ -363,9 +363,9 @@ class TestFaceStagesOnRealWeights:
         assert _mesh_belongs([50, 50], box, [])
 
     def test_expression_matches_emotiefflib(self, selfie):
-        import physiotrack as pt
+        import pysen2sem as s2s
 
-        stage = pt.FaceExpression()
+        stage = s2s.FaceExpression()
         faces = stage(selfie, _SELFIE_BOXES)
         upstream = [[0.0, 0.0, 0.00012, 0.0, 0.999241, 0.0, 0.000639, 0.0],
                     [3e-06, 3e-06, 0.007739, 0.0, 0.99224, 0.0, 1.5e-05, 0.0]]
@@ -375,16 +375,16 @@ class TestFaceStagesOnRealWeights:
             assert np.allclose(got, expected, atol=1e-4)
 
     def test_multitask_and_seven_class_expression_models(self, selfie):
-        import physiotrack as pt
+        import pysen2sem as s2s
 
         box = _SELFIE_BOXES[:1]
-        mtl = pt.FaceExpression(model=pt.Models.Face.Expression.enet_b0_8_va_mtl)
+        mtl = s2s.FaceExpression(model=s2s.Models.Face.Expression.enet_b0_8_va_mtl)
         e = mtl(selfie, box)[0].expression
         scores = [e["scores"][label] for label in mtl.labels]
         assert np.allclose(scores, [0.0, 0.0002, 6.2e-05, 0.0, 0.999732, 1e-06, 0.0, 4e-06],
                            atol=1e-4)
         assert (e["valence"], e["arousal"]) == pytest.approx((0.792673, 0.20151), abs=1e-4)
-        seven = pt.FaceExpression(model=pt.Models.Face.Expression.enet_b2_7)
+        seven = s2s.FaceExpression(model=s2s.Models.Face.Expression.enet_b2_7)
         e = seven(selfie, box)[0].expression
         assert len(seven.labels) == 7 and "Contempt" not in seven.labels
         assert e["label"] == "Happiness" and "valence" not in e
@@ -395,19 +395,19 @@ class TestFaceStagesOnRealWeights:
         import cv2
         from scipy.spatial.transform import Rotation
 
-        import physiotrack as pt
-        from physiotrack.modules.Gaze import default_camera_matrix
-        from physiotrack.modules.Gaze import face_model
+        import pysen2sem as s2s
+        from pysen2sem.modules.Gaze import default_camera_matrix
+        from pysen2sem.modules.Gaze import face_model
 
         h, w = selfie.shape[:2]
         rotation = Rotation.from_euler("xyz", [10, -15, 5], degrees=True).as_matrix()
         points = face_model.LANDMARKS @ rotation.T + np.array([0.02, 0.01, 0.6])
         pixels = cv2.projectPoints(points, np.zeros(3), np.zeros(3),
                                    default_camera_matrix(w, h), np.zeros(5))[0].reshape(-1, 2)
-        mesh = pt.Keypoints([{"id": i, "x": x, "y": y} for i, (x, y) in enumerate(pixels)],
+        mesh = s2s.Keypoints([{"id": i, "x": x, "y": y} for i, (x, y) in enumerate(pixels)],
                             "FACEMESH")
-        return pt.Result(orig_img=selfie, task="face", architecture="FACEMESH", instances=[
-            pt.Instance(box=np.r_[pixels.min(0), pixels.max(0)].astype(np.float32),
+        return s2s.Result(orig_img=selfie, task="face", architecture="FACEMESH", instances=[
+            s2s.Instance(box=np.r_[pixels.min(0), pixels.max(0)].astype(np.float32),
                         keypoints=mesh)])
 
     @pytest.mark.parametrize("member, expected", [
@@ -416,31 +416,31 @@ class TestFaceStagesOnRealWeights:
         ("mpiigaze_resnet_preact", [-0.083482, 0.115266, -0.98982]),   # mean of both eyes
     ])
     def test_gaze_matches_ptgaze(self, selfie, member, expected):
-        import physiotrack as pt
+        import pysen2sem as s2s
 
-        model = getattr(pt.Models.Face.Gaze, member)
-        gaze = pt.GazeEstimator(model=model)(selfie, self._template_faces(selfie))[0].gaze
+        model = getattr(s2s.Models.Face.Gaze, member)
+        gaze = s2s.GazeEstimator(model=model)(selfie, self._template_faces(selfie))[0].gaze
         assert np.allclose(gaze["vector"], expected, atol=1e-3)
         x, y, z = gaze["vector"]
         assert gaze["yaw"] == pytest.approx(np.degrees(np.arctan2(x, -z)))
         assert gaze["pitch"] == pytest.approx(np.degrees(np.arctan2(y, np.hypot(x, z))))
 
     def test_gaze_undistorts_with_calibration(self, selfie):
-        import physiotrack as pt
-        from physiotrack.modules.Gaze import default_camera_matrix
+        import pysen2sem as s2s
+        from pysen2sem.modules.Gaze import default_camera_matrix
 
         faces = self._template_faces(selfie)
         camera = default_camera_matrix(selfie.shape[1], selfie.shape[0])
-        plain = pt.GazeEstimator(camera_matrix=camera)(selfie, faces)[0].gaze
-        zero = pt.GazeEstimator(camera_matrix=camera, dist_coeffs=np.zeros(5))(selfie, faces)
+        plain = s2s.GazeEstimator(camera_matrix=camera)(selfie, faces)[0].gaze
+        zero = s2s.GazeEstimator(camera_matrix=camera, dist_coeffs=np.zeros(5))(selfie, faces)
         assert np.allclose(zero[0].gaze["vector"], plain["vector"], atol=1e-6)
         with pytest.raises(ValueError, match="camera_matrix"):
-            pt.GazeEstimator(dist_coeffs=np.zeros(5))
+            s2s.GazeEstimator(dist_coeffs=np.zeros(5))
 
     def test_regions_report_the_face_parts_of_each_box(self, selfie):
-        import physiotrack as pt
+        import pysen2sem as s2s
 
-        faces = pt.FaceRegions()(selfie, _SELFIE_BOXES)
+        faces = s2s.FaceRegions()(selfie, _SELFIE_BOXES)
         for face in faces:
             fractions = face.regions["fractions"]
             assert 0.5 < fractions["skin"] < 0.9                 # frontal, unoccluded faces
@@ -449,19 +449,19 @@ class TestFaceStagesOnRealWeights:
             assert sum(face.regions["pixel_counts"].values()) <= (x2 - x1) * (y2 - y1) + 1
 
     def test_overlapping_faces_get_their_own_regions(self, selfie):
-        import physiotrack as pt
+        import pysen2sem as s2s
 
         overlapping = np.array([[439, 641, 900, 1191], [780, 636, 1244, 1229]], np.float32)
-        stage = pt.FaceRegions()
+        stage = s2s.FaceRegions()
         together = stage(selfie, overlapping)
         for face, box in zip(together, overlapping):
             alone = stage(selfie, box[None])[0]
             assert face.regions["pixel_counts"] == alone.regions["pixel_counts"]
 
     def test_quality_is_model_free(self, selfie):
-        import physiotrack as pt
+        import pysen2sem as s2s
 
-        for face in pt.FaceQuality()(selfie, _SELFIE_BOXES):
+        for face in s2s.FaceQuality()(selfie, _SELFIE_BOXES):
             q = face.quality
             assert 0 < q["brightness"] < 1 and q["sharpness"] > 0
             x1, y1, x2, y2 = face.box
@@ -469,9 +469,9 @@ class TestFaceStagesOnRealWeights:
                 (x2 - x1) * (y2 - y1) / (selfie.shape[0] * selfie.shape[1]), rel=1e-3)
 
     def test_stages_chain_and_serialize(self, selfie):
-        import physiotrack as pt
+        import pysen2sem as s2s
 
-        faces = pt.FaceQuality()(selfie, pt.FaceOrientation()(selfie, _SELFIE_BOXES))
+        faces = s2s.FaceQuality()(selfie, s2s.FaceOrientation()(selfie, _SELFIE_BOXES))
         data = faces.to_dict()
         assert {"orientation", "quality"} <= set(data["instances"][0])
-        assert pt.Result.from_dict(data)[1].orientation == faces[1].orientation
+        assert s2s.Result.from_dict(data)[1].orientation == faces[1].orientation

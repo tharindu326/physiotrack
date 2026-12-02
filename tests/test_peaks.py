@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from physiotrack.signals import detect_pulse_peaks, bvp_to_rri
+from pysen2sem.signals import detect_pulse_peaks, bvp_to_rri
 from _synth import synth_bvp
 
 
@@ -115,7 +115,7 @@ def test_hrv_is_consistent_with_the_spectral_heart_rate():
     This is the invariant that exposed the bug: HR came from the Welch peak and HRV from
     beat detection, and the two disagreed by a factor of ~1.8.
     """
-    from physiotrack.signals import compute_hrv
+    from pysen2sem.signals import compute_hrv
 
     rri_ms, t_sec = bvp_to_rri(_synthetic_ppg(78), _FPS)
     indices = compute_hrv(rri_ms, t_sec, domains=("time",))
