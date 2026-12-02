@@ -15,8 +15,11 @@ jobs:
 
   release:
     # Forks may run tests, but only the official repository may create
-    # semantic-release tags and GitHub releases.
-    if: github.repository == 'tharindu326/physiotrack'
+    # semantic-release tags and GitHub releases. Releases are also switched off
+    # until a maintainer sets the repository variable ENABLE_RELEASE to "true"
+    # (Settings > Secrets and variables > Actions > Variables), so that renaming
+    # the project does not tag and publish a version by accident.
+    if: github.repository == 'Multimodal-Sensing-Lab/pysen2sem' && vars.ENABLE_RELEASE == 'true'
     needs: tests
     runs-on: ubuntu-latest
     permissions:
@@ -56,12 +59,12 @@ jobs:
     # Only publish when semantic-release actually cut a new version.
     needs: release
     if: >-
-      github.repository == 'tharindu326/physiotrack' &&
+      github.repository == 'Multimodal-Sensing-Lab/pysen2sem' &&
       needs.release.outputs.new_release_published == 'true'
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/project/physiotrack/
+      url: https://pypi.org/project/pysen2sem/
     permissions:
       # Required for PyPI Trusted Publishing (OIDC); no API token is stored.
       id-token: write
@@ -91,7 +94,7 @@ jobs:
           twine check dist/*
           ls dist/
           expected="${{ needs.release.outputs.new_release_version }}"
-          if ! ls dist/ | grep -q "physiotrack-${expected}"; then
+          if ! ls dist/ | grep -q "pysen2sem-${expected}"; then
             echo "::error::Built artifacts do not match tag ${expected}:"
             ls dist/
             exit 1

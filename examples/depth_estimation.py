@@ -3,8 +3,8 @@ Depth Estimation Example
 Demonstrates how to use DepthAnythingV2 for monocular depth estimation.
 """
 
-from physiotrack import Depth, Models
-from physiotrack.capture import open_video_writer
+from pysen2sem import Depth, Models
+from pysen2sem.capture import open_video_writer
 import cv2
 import argparse
 import numpy as np

@@ -4,4 +4,4 @@
 YOLO backends. People are auto-detected when no boxes are supplied. Results carry
 [`Keypoints`](results.md#keypoints). See the [Pose guide](../guides/pose.md).
 
-::: physiotrack.Pose
+::: pysen2sem.Pose

@@ -4,8 +4,8 @@
 nose, lips, hair, ears, glasses, hat, earring, necklace, neck, cloth, ...) and draws the
 colour overlay. The ``FaceRegions`` face stage runs the same parser per face and reports
 each face's regions -- the share of the face box per class, e.g. how much of it is
-visible skin (the rPPG signal source). Faces come from ``pt.Face``, or with ``--vr``
-from the VR-tuned ``pt.VRFace``.
+visible skin (the rPPG signal source). Faces come from ``s2s.Face``, or with ``--vr``
+from the VR-tuned ``s2s.VRFace``.
 
 Usage:
     python face_parsing.py kinect_s1_v1_frame1.png
@@ -13,8 +13,8 @@ Usage:
 """
 import argparse
 
-import physiotrack as pt
-from physiotrack.core.predictor import load_image
+import pysen2sem as s2s
+from pysen2sem.core.predictor import load_image
 
 
 def main():
@@ -29,15 +29,15 @@ def main():
     args = parser.parse_args()
 
     image = load_image(args.image)
-    faces = (pt.VRFace if args.vr else pt.Face)(device=args.device)(image)
+    faces = (s2s.VRFace if args.vr else s2s.Face)(device=args.device)(image)
 
-    for index, face in enumerate(pt.FaceRegions(device=args.device)(image, faces)):
+    for index, face in enumerate(s2s.FaceRegions(device=args.device)(image, faces)):
         shares = face.regions["fractions"]
         top = ", ".join(f"{name} {share:.0%}" for name, share in
                         sorted(shares.items(), key=lambda kv: -kv[1])[:5])
         print(f"face {index} {face.box.round().astype(int).tolist()}: {top}")
 
-    pt.Segmentation.Face(device=args.device).predict(image, boxes=faces.boxes).save(args.output)
+    s2s.Segmentation.Face(device=args.device).predict(image, boxes=faces.boxes).save(args.output)
     print(f"Saved {args.output}")
 
 

@@ -1,7 +1,7 @@
 # Model Zoo
 
-Physiotrack ships a single, discoverable registry of every pretrained checkpoint
-it can download and run — [`Models`][physiotrack.Models]. This page lists every
+PySen2Sem ships a single, discoverable registry of every pretrained checkpoint
+it can download and run — [`Models`][pysen2sem.Models]. This page lists every
 registered model, grouped by task, with the exact access path, weight filename,
 and where the weights come from.
 
@@ -26,7 +26,7 @@ Models.<Task>.<Backend>.<Enum>.<member>
 !!! info "`.value` is the weight filename"
 
     ```python
-    from physiotrack import Models
+    from pysen2sem import Models
 
     m = Models.Pose.ViTPose.WholeBody.s_wholebody
     print(m.name)    # 's_wholebody'
@@ -42,18 +42,18 @@ A few groups differ from the strict four-level shape: the `Pose3D` backends
 ### Downloading weights
 
 Selecting a member downloads nothing. Pass it to
-[`Models.resolve`][physiotrack.Models.resolve] to get its local path, fetching it
+[`Models.resolve`][pysen2sem.Models.resolve] to get its local path, fetching it
 only if it is not already cached (the high-level predictors do this for you):
 
 ```python
-from physiotrack import Models
+from pysen2sem import Models
 
 path = Models.resolve(Models.Pose.Sapiens.WholeBody.B03_TS_COCOHB)
 ```
 
 `resolve` is the only place in the library that knows where weights live, so every
 predictor and backend loader agrees on one location. Use
-[`download_model`][physiotrack.Models.download_model] directly only to force a fetch
+[`download_model`][pysen2sem.Models.download_model] directly only to force a fetch
 into a specific directory.
 
 ### Where weights are cached
@@ -64,28 +64,28 @@ caching, and stops two environments sharing one download.
 
 | Condition | Cache location |
 |---|---|
-| `$PHYSIOTRACK_HOME` set | `$PHYSIOTRACK_HOME/weights` |
-| `$XDG_CACHE_HOME` set | `$XDG_CACHE_HOME/physiotrack/weights` |
-| Linux (default) | `~/.cache/physiotrack/weights` |
-| macOS | `~/Library/Caches/physiotrack/weights` |
-| Windows | `%LOCALAPPDATA%\physiotrack\weights` |
+| `$PYSEN2SEM_HOME` set | `$PYSEN2SEM_HOME/weights` |
+| `$XDG_CACHE_HOME` set | `$XDG_CACHE_HOME/pysen2sem/weights` |
+| Linux (default) | `~/.cache/pysen2sem/weights` |
+| macOS | `~/Library/Caches/pysen2sem/weights` |
+| Windows | `%LOCALAPPDATA%\pysen2sem\weights` |
 
-Set `PHYSIOTRACK_HOME` to share one cache between environments, images, or CI jobs:
+Set `PYSEN2SEM_HOME` to share one cache between environments, images, or CI jobs:
 
 ```bash
-export PHYSIOTRACK_HOME=/shared/physiotrack
+export PYSEN2SEM_HOME=/shared/pysen2sem
 ```
 
 !!! note "Upgrading from before 1.1"
 
     Older releases downloaded into the package's `modules/model_data` directory.
-    [`migrate_weight_cache`][physiotrack.migrate_weight_cache] moves existing
+    [`migrate_weight_cache`][pysen2sem.migrate_weight_cache] moves existing
     checkpoints into the cache so they are not fetched again:
 
     ```python
-    import physiotrack
-    physiotrack.migrate_weight_cache(dry_run=True)   # preview
-    physiotrack.migrate_weight_cache()               # move them
+    import pysen2sem
+    pysen2sem.migrate_weight_cache(dry_run=True)   # preview
+    pysen2sem.migrate_weight_cache()               # move them
     ```
 
 Where a checkpoint comes from depends on the backend:
@@ -93,7 +93,7 @@ Where a checkpoint comes from depends on the backend:
 | Source | Which models | Notes |
 |---|---|---|
 | **Ultralytics** (auto, on demand) | All `Pose.YOLO`; every `PERSON` YOLO/RT-DETR variant (`Detection.YOLO.PERSON`, `Detection.RTDETR.PERSON`, `Segmentation.YOLO.PERSON`) | `download_model` returns `None` — ultralytics fetches stock weights itself |
-| **`tharindu326/physiotrack`** (Hugging Face) | Detection FACE / VRFACE / VR / VRSTUDENT, RT-DETR VRSTUDENT, Segmentation VRHEAD, DDH, Face Orientation, Canonicalizer (3DPCNet), DepthAnythingV2, ZipDepth, SegFace | Project-hosted checkpoints |
+| **`Multimodal-Sensing-Lab/pysen2sem`** (Hugging Face) | Detection FACE / VRFACE / VR / VRSTUDENT, RT-DETR VRSTUDENT, Segmentation VRHEAD, DDH, Face Orientation, Canonicalizer (3DPCNet), DepthAnythingV2, ZipDepth, SegFace | Project-hosted checkpoints |
 | **Upstream publishers, pinned + SHA-256** | Face Landmarks → MediaPipe model storage; Face Expression → `sb-ai-lab/EmotiEffLib`; Face Gaze → `hysts/ptgaze-*` | Fetched at a fixed revision and refused if the checksum differs |
 | **Upstream Hugging Face repos** | `Sapiens` pose → `noahcao/sapiens-pose-coco`; `Sapiens` seg → `facebook/sapiens-seg-{size}-torchscript`; `ViTPose` → `JunkyByte/easy_ViTPose`; `MotionBERT` → `walterzhu/MotionBERT` | Fetched from the original authors' repos |
 
@@ -107,21 +107,21 @@ Where a checkpoint comes from depends on the backend:
 Hand a registry member to a predictor. The two most common patterns:
 
 ```python
-import physiotrack as pt
+import pysen2sem as s2s
 
 # Detection — a specific person-detector variant
-det = pt.Detection.Custom(pt.Models.Detection.YOLO.PERSON.l_person)
+det = s2s.Detection.Custom(s2s.Models.Detection.YOLO.PERSON.l_person)
 result = det.predict(frame)
 
 # Pose — the huge whole-body ViTPose checkpoint
-pose = pt.Pose.Custom(pt.Models.Pose.ViTPose.WholeBody.h_wholebody)
+pose = s2s.Pose.Custom(s2s.Models.Pose.ViTPose.WholeBody.h_wholebody)
 result = pose.predict(frame)
 ```
 
 !!! tip "Presets vs. `Custom`"
 
-    Every task exposes named presets (e.g. [`Detection.Person`][physiotrack.Detection],
-    [`Pose.Person`][physiotrack.Pose]) that pin a sensible default model, plus a
+    Every task exposes named presets (e.g. [`Detection.Person`][pysen2sem.Detection],
+    [`Pose.Person`][pysen2sem.Pose]) that pin a sensible default model, plus a
     `Custom` preset that takes any validated registry member for that task. Passing
     a member from the wrong task raises a descriptive `ValueError` via the registry's
     `validate_*` guards.
@@ -179,7 +179,7 @@ result = pose.predict(frame)
 
 !!! note "Top-down backends need person boxes"
 
-    ViTPose and Sapiens are top-down: [`Pose`][physiotrack.Pose] runs a person
+    ViTPose and Sapiens are top-down: [`Pose`][pysen2sem.Pose] runs a person
     detector first (or accepts boxes you pass). YOLO-Pose is single-stage. AP
     figures above are the upstream Sapiens COCO-WholeBody scores encoded in the
     filenames.
@@ -201,7 +201,7 @@ result = pose.predict(frame)
 ### Canonicalizer (3DPCNet)
 
 `Pose3D.Canonicalizer.Models` holds the pose-canonicalization checkpoints. See
-[`PoseCanonicalizer`][physiotrack.PoseCanonicalizer] and the
+[`PoseCanonicalizer`][pysen2sem.PoseCanonicalizer] and the
 [pose post-processing API](api/pose-postprocessing.md).
 
 | Access path | Backend | Weight file | Notes |
@@ -212,7 +212,7 @@ result = pose.predict(frame)
 | `Models.Pose3D.Canonicalizer.Models._3DPCNetTC48_byCam` | Canonicalizer | `best_model_3DPCNetTC48_byCam.pth` | 3DPCNet, TotalCapture 48-cam, camera-disjoint split |
 | `Models.Pose3D.Canonicalizer.Models._3DPCNetTC48_byAction` | Canonicalizer | `best_model_3DPCNetTC48_byAction.pth` | 3DPCNet, TotalCapture 48-cam, action-disjoint split |
 
-`pt.CanonicalView` is a plain string enum of canonical viewpoints (not
+`s2s.CanonicalView` is a plain string enum of canonical viewpoints (not
 weights): `FRONT` (`"front"`), `BACK` (`"back"`), `LEFT_SIDE` (`"left_side"`),
 `RIGHT_SIDE` (`"right_side"`).
 
@@ -235,7 +235,7 @@ map. See the [Depth guide](guides/depth.md).
 ### Encoder configurations
 
 `Models.Depth.MODEL_CONFIGS` (via
-[`get_depth_config`][physiotrack.Models.get_depth_config]) supplies the
+[`get_depth_config`][pysen2sem.Models.get_depth_config]) supplies the
 architecture parameters used to build each DepthAnythingV2 encoder:
 
 | Encoder | `features` | `out_channels` |
@@ -245,7 +245,7 @@ architecture parameters used to build each DepthAnythingV2 encoder:
 | `vitl` | 256 | `[256, 512, 1024, 1024]` |
 
 `Models.Depth.ZIPDEPTH_CONFIGS` (also via
-[`get_depth_config`][physiotrack.Models.get_depth_config]) supplies the ZipDepth
+[`get_depth_config`][pysen2sem.Models.get_depth_config]) supplies the ZipDepth
 build settings. Both variants share the `base` architecture and differ only in
 the upsampling head (`upsample_unfold`):
 
@@ -298,7 +298,7 @@ MPIIFaceGaze) are licensed for non-commercial research only; see
 `THIRD_PARTY_LICENSES.md`.
 
 `FaceLandmarks`, `FaceExpression` and `GazeEstimator` need the face extra
-(`pip install "physiotrack[face]"`).
+(`pip install "pysen2sem[face]"`).
 
 ---
 

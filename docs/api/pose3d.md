@@ -5,7 +5,7 @@ normalization. See [3D Pose & Canonicalization](../guides/pose3d.md) and the rel
 [post-processing utilities](pose-postprocessing.md).
 
 !!! note
-    `Pose3D` is imported lazily (`import physiotrack as pt; pt.Pose3D`) so that
-    `import physiotrack` does not pull in heavy 3D-rendering dependencies.
+    `Pose3D` is imported lazily (`import pysen2sem as s2s; s2s.Pose3D`) so that
+    `import pysen2sem` does not pull in heavy 3D-rendering dependencies.
 
-::: physiotrack.pose.pose3D.Pose3D
+::: pysen2sem.pose.pose3D.Pose3D

@@ -1,6 +1,6 @@
 # Video Pipeline
 
-[`Video`][physiotrack.Video] is the high-level orchestrator that runs the **full
+[`Video`][pysen2sem.Video] is the high-level orchestrator that runs the **full
 inference pipeline** over a clip, camera device or RTSP stream. You attach the
 predictors you want — detection, pose, tracking, segmentation, face analysis,
 depth — and it drives them frame-by-frame (optionally in batches), composites every
@@ -9,7 +9,7 @@ per-frame results as structured data.
 
 Every stage is optional: the same class covers a bare pose-only pass and the
 complete multi-model pipeline. Nothing runs until you call
-[`run`][physiotrack.Video.run].
+[`run`][pysen2sem.Video.run].
 
 ![Full inference overlay: pose, tracking, segmentation, depth and side panels composited on one frame](../images/full_inference_overlay.png)
 
@@ -36,7 +36,7 @@ ROM skeleton canvas, a top-down radar view, a depth view and an ego-video view.
 The minimal pose-only pass (from `examples/pose_video.py`):
 
 ```python
-from physiotrack import Pose, Video
+from pysen2sem import Pose, Video
 from pathlib import Path
 
 pose = Pose.VRStudent(verbose=False, device=0)
@@ -63,15 +63,15 @@ opens the source immediately (to read fps / resolution / frame count) but proces
 nothing until `run()`.
 
 ```python
-import physiotrack as pt
+import pysen2sem as s2s
 
-pose = pt.Pose.Custom(model=pt.Models.Pose.ViTPose.WholeBody.b_wholebody, device=0)
-detector = pt.Detection.VRStudent(device=0)
+pose = s2s.Pose.Custom(model=s2s.Models.Pose.ViTPose.WholeBody.b_wholebody, device=0)
+detector = s2s.Detection.VRStudent(device=0)
 
-cfg = pt.TrackerConfig(tracker="ocsort", classes=[0])
-tracker = pt.Tracker(config=cfg)
+cfg = s2s.TrackerConfig(tracker="ocsort", classes=[0])
+tracker = s2s.Tracker(config=cfg)
 
-video = pt.Video(
+video = s2s.Video(
     source="clip.mp4",       # file path, rtsp:// URL, or int camera index
     pose=pose,
     detector=detector,       # requires a Pose.Custom estimator (see above)
@@ -116,7 +116,7 @@ Physiological panels are opt-in and each has a clear signal source:
   panels populate sooner.
 - **`rppg_roi`** — the skin **segmentation** the pulse is sampled from (always a
   segmentation mask, never a raw face box). Defaults to `None`, which builds a SegFace
-  [`FaceSkinExtractor`][physiotrack.signals.FaceSkinExtractor] (it finds faces itself, so
+  [`FaceSkinExtractor`][pysen2sem.signals.FaceSkinExtractor] (it finds faces itself, so
   **no face detector is needed**). Override with a custom mask provider — a callable
   `roi(frame) -> mask` or an object with `skin_mask(frame, boxes=None) -> mask`, which
   receives the frame's face boxes when the pipeline finds faces (e.g. your own
@@ -132,12 +132,12 @@ Physiological panels are opt-in and each has a clear signal source:
     shows.
 
 ```python
-import physiotrack as pt
+import pysen2sem as s2s
 
 # Default: rPPG on the SegFace face-skin segmentation, respiration from motion.
-video = pt.Video(
+video = s2s.Video(
     source="session.mp4",
-    pose=pt.Pose.Person(),
+    pose=s2s.Pose.Person(),
     rppg=True, hrv=True,                        # rppg_roi=None -> SegFace skin (built in)
     respiration=True, respiration_source="motion",
 )
@@ -147,9 +147,9 @@ video.run(output_video="out.mp4")
 def face_neck_mask(frame):
     return my_face_neck_segmentor(frame)        # -> boolean (H, W) skin mask
 
-video = pt.Video(
+video = s2s.Video(
     source="hmd_session.mp4",
-    pose=pt.Pose.Person(),
+    pose=s2s.Pose.Person(),
     rppg=True, hrv=True,
     rppg_roi=face_neck_mask,                     # neck/lower-face skin ROI
     respiration=True, respiration_source="motion",
@@ -160,25 +160,25 @@ video.run(output_video="out.mp4")
 ### Faces
 
 `face_stages=[...]` runs [face stages](face.md) on every face, in order. The faces come
-from a `face` detector (`pt.Face()` / `pt.VRFace()`), or — when `detector` is itself a
+from a `face` detector (`s2s.Face()` / `s2s.VRFace()`), or — when `detector` is itself a
 face detector — they are the tracked subjects.
 
 ```python
-video = pt.Video(
+video = s2s.Video(
     source="session.mp4",
-    detector=pt.Detection.Person(), tracker=pt.Tracker(),
-    face=pt.VRFace(),                                         # faces of tracked people
-    face_stages=[pt.FaceOrientation(model=pt.Models.Face.Orientation.VR),
-                 pt.FaceLandmarks()],
+    detector=s2s.Detection.Person(), tracker=s2s.Tracker(),
+    face=s2s.VRFace(),                                         # faces of tracked people
+    face_stages=[s2s.FaceOrientation(model=s2s.Models.Face.Orientation.VR),
+                 s2s.FaceLandmarks()],
 )
 results = video.run()
-blinks = pt.signals.detect_blinks(results, detection_id=1)   # person 1's blinks
+blinks = s2s.signals.detect_blinks(results, detection_id=1)   # person 1's blinks
 ```
 
 With a tracker, a face takes the track id of the person box that contains most of it
 (one face per person), so face signals follow a person across frames; without one, face
 ids are `None`. Faces are detected on the clean frames, drawn onto the output, and
-returned as [`FrameResult.faces`][physiotrack.FrameResult]. When rPPG is on, its skin
+returned as [`FrameResult.faces`][pysen2sem.FrameResult]. When rPPG is on, its skin
 segmentation reuses these face boxes instead of detecting faces again.
 
 !!! tip "Batching and tracking"
@@ -191,9 +191,9 @@ segmentation reuses these face boxes instead of detecting faces again.
 
 ### `run()`
 
-[`run`][physiotrack.Video.run] processes the whole source and returns a
-[`VideoResults`][physiotrack.VideoResults], a typed sequence with one
-[`FrameResult`][physiotrack.FrameResult] per processed frame. It optionally writes an
+[`run`][pysen2sem.Video.run] processes the whole source and returns a
+[`VideoResults`][pysen2sem.VideoResults], a typed sequence with one
+[`FrameResult`][pysen2sem.FrameResult] per processed frame. It optionally writes an
 annotated MP4 (H.264 when available, otherwise MPEG-4) and a JSON dump.
 
 ```python
@@ -222,10 +222,10 @@ You can also pass a `progress_callback(frame_id, total_frames, pose_results)` to
 
 ### `batch_run()`
 
-[`batch_run`][physiotrack.Video.batch_run] reuses this pipeline's configuration
+[`batch_run`][pysen2sem.Video.batch_run] reuses this pipeline's configuration
 across several input files, writing `<name>_processed.mp4` / `<name>_result.json`
 into an output directory and returning a `dict` mapping each file stem to its
-[`VideoResults`][physiotrack.VideoResults] sequence:
+[`VideoResults`][pysen2sem.VideoResults] sequence:
 
 ```python
 results = video.batch_run(
@@ -242,7 +242,7 @@ A pose + detector + tracker pass with the subject-lock overlay, adapted from
 `examples/tracker_aided_pose_video.py`:
 
 ```python
-from physiotrack import Pose, Video, Models, Detection, Tracker, TrackerConfig
+from pysen2sem import Pose, Video, Models, Detection, Tracker, TrackerConfig
 from pathlib import Path
 
 # Pose estimator with an explicit detector + tracker.
@@ -294,7 +294,7 @@ print(f"Successfully processed video with {len(detection_data)} frames")
 
 ## See also
 
-- [Video API reference](../api/video.md) — the full [`Video`][physiotrack.Video]
+- [Video API reference](../api/video.md) — the full [`Video`][pysen2sem.Video]
   constructor and methods.
 - [Pose guide](pose.md) — pose estimators to pass as `pose`.
 - [Detection guide](detection.md) — detectors to pass as `detector`.

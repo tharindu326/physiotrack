@@ -2,9 +2,11 @@
 __pycache__
 .idea
 model_data
+src/pysen2sem.egg-info
 src/physiotrack.egg-info
 examples/output
-# downloaded model weights at repo root (leading slash => NOT src/physiotrack)
+# downloaded model weights at repo root (leading slash => NOT src/pysen2sem)
+/pysen2sem/
 /physiotrack/
 # dataset / generated evaluation outputs
 examples/CVSSP3D/
@@ -49,7 +51,7 @@ main.py
 *.bz2
 *.ttf
 # ...except the bundled overlay fonts, which ship as package data
-!src/physiotrack/assets/fonts/*.ttf
+!src/pysen2sem/assets/fonts/*.ttf
 *.lnk
 
 # generated docs / diagrams / scratch

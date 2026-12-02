@@ -15,14 +15,14 @@ on:
     branches: [main]
     paths:
       - "docs/**"
-      - "src/physiotrack/**"
+      - "src/pysen2sem/**"
       - "mkdocs.yml"
       - "pyproject.toml"
       - ".github/workflows/docs.yml"
   pull_request:
     paths:
       - "docs/**"
-      - "src/physiotrack/**"
+      - "src/pysen2sem/**"
       - "mkdocs.yml"
       - "pyproject.toml"
       - ".github/workflows/docs.yml"

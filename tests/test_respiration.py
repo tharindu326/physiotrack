@@ -1,7 +1,7 @@
 """Respiration-rate estimation validated against synthetic modulated signals."""
 import numpy as np
 
-from physiotrack.signals import (
+from pysen2sem.signals import (
     respiration_rate_from_signal, respiration_from_pulse, respiration_from_rri,
 )
 

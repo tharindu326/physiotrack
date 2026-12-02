@@ -1,11 +1,11 @@
 # Face analysis examples
 
 Two runnable scripts show the face stages of
-[`physiotrack.face`](../../docs/guides/face.md) and the face signals of
-[`physiotrack.signals`](../../docs/guides/signals.md). Both need the face extra:
+[`pysen2sem.face`](../../docs/guides/face.md) and the face signals of
+[`pysen2sem.signals`](../../docs/guides/signals.md). Both need the face extra:
 
 ```bash
-pip install "physiotrack[face]"
+pip install "pysen2sem[face]"
 ```
 
 ## One image
@@ -18,12 +18,12 @@ python examples/face_analysis/analyze_image.py --input path/to/photo.jpg --devic
 Every face stage takes the faces of the previous step and adds one property:
 
 ```python
-faces = pt.Face()(image)
-faces = pt.FaceOrientation()(image, faces)   # head yaw / pitch / roll
-faces = pt.FaceLandmarks()(image, faces)     # 478-point face mesh
-faces = pt.FaceExpression()(image, faces)    # expression category
-faces = pt.GazeEstimator()(image, faces)     # 3D gaze (needs the mesh)
-faces = pt.FaceQuality()(image, faces)       # brightness, sharpness, size
+faces = s2s.Face()(image)
+faces = s2s.FaceOrientation()(image, faces)   # head yaw / pitch / roll
+faces = s2s.FaceLandmarks()(image, faces)     # 478-point face mesh
+faces = s2s.FaceExpression()(image, faces)    # expression category
+faces = s2s.GazeEstimator()(image, faces)     # 3D gaze (needs the mesh)
+faces = s2s.FaceQuality()(image, faces)       # brightness, sharpness, size
 ```
 
 The script prints each face's head pose, expression, image quality, eye aspect ratio,

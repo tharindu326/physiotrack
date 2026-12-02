@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from physiotrack.signals import find_rr_artifacts, correct_rr_artifacts
+from pysen2sem.signals import find_rr_artifacts, correct_rr_artifacts
 from _synth import synth_rri
 
 

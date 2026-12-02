@@ -7,8 +7,8 @@ persistent `id`. All backend hyperparameters are configured through
 
 ## Tracker
 
-::: physiotrack.Tracker
+::: pysen2sem.Tracker
 
 ## TrackerConfig
 
-::: physiotrack.TrackerConfig
+::: pysen2sem.TrackerConfig

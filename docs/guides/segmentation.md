@@ -1,20 +1,20 @@
 # Segmentation
 
 Segmentation labels every pixel with a class, producing dense masks instead of
-boxes. Physiotrack unifies three backends behind one API: YOLO instance
+boxes. PySen2Sem unifies three backends behind one API: YOLO instance
 segmentation (person, VR-head), Sapiens/Goliath body-part parsing, and SegFace
 19-class face parsing. Use it when you need region shape or per-part maps —
 skin regions for rPPG, body parts for biomechanics, or head/face masks for VR.
 
-Every preset lives on [`Segmentation`][physiotrack.Segmentation]. Call
-[`predict`][physiotrack.Segmentation] (or the instance directly) to get a
-[`Result`][physiotrack.Result] whose `.seg_map` is an `(H, W)` class-index array;
+Every preset lives on [`Segmentation`][pysen2sem.Segmentation]. Call
+[`predict`][pysen2sem.Segmentation] (or the instance directly) to get a
+[`Result`][pysen2sem.Result] whose `.seg_map` is an `(H, W)` class-index array;
 `result.plot()` overlays the colorized mask.
 
 ## Quick start
 
 ```python
-from physiotrack import Segmentation
+from pysen2sem import Segmentation
 import cv2
 
 frame = cv2.imread("frame.png")
@@ -34,16 +34,16 @@ See the [Model Zoo](../model-zoo.md) for every variant.
 
 | Preset | Backend | Output | Description |
 | --- | --- | --- | --- |
-| [`Segmentation.Person`][physiotrack.Segmentation.Person] | YOLO-seg | class map | Whole-person instance segmentation. |
-| [`Segmentation.VRHead`][physiotrack.Segmentation.VRHead] | YOLO-seg | class map | VR head / face / neck parts. |
-| [`Segmentation.BodyPart`][physiotrack.Segmentation.BodyPart] | Sapiens (Goliath) | class map | Fine-grained body-part parsing. |
-| [`Segmentation.Face`][physiotrack.Segmentation.Face] | SegFace | class map + palette | 19-class face parsing (CelebAMask-HQ). |
-| [`Segmentation.Custom`][physiotrack.Segmentation.Custom] | any | class map | Run any validated `Models.Segmentation.*`. |
+| [`Segmentation.Person`][pysen2sem.Segmentation.Person] | YOLO-seg | class map | Whole-person instance segmentation. |
+| [`Segmentation.VRHead`][pysen2sem.Segmentation.VRHead] | YOLO-seg | class map | VR head / face / neck parts. |
+| [`Segmentation.BodyPart`][pysen2sem.Segmentation.BodyPart] | Sapiens (Goliath) | class map | Fine-grained body-part parsing. |
+| [`Segmentation.Face`][pysen2sem.Segmentation.Face] | SegFace | class map + palette | 19-class face parsing (CelebAMask-HQ). |
+| [`Segmentation.Custom`][pysen2sem.Segmentation.Custom] | any | class map | Run any validated `Models.Segmentation.*`. |
 
 === "YOLO / Sapiens"
 
     ```python
-    from physiotrack import Segmentation, Models
+    from pysen2sem import Segmentation, Models
 
     # VR head/face/neck classes only
     seg = Segmentation.VRHead(conf=0.24, iou=0.4, classes=[0, 1, 2])
@@ -58,7 +58,7 @@ See the [Model Zoo](../model-zoo.md) for every variant.
 === "SegFace face parsing"
 
     ```python
-    from physiotrack import Segmentation
+    from pysen2sem import Segmentation
     import cv2, numpy as np
 
     frame = cv2.imread("face.png")
@@ -73,9 +73,9 @@ See the [Model Zoo](../model-zoo.md) for every variant.
     ```
 
 !!! note "SegFace runs on crops"
-    Unlike the whole-frame segmenters, [`Segmentation.Face`][physiotrack.Segmentation.Face]
+    Unlike the whole-frame segmenters, [`Segmentation.Face`][pysen2sem.Segmentation.Face]
     operates on face crops. If you omit `boxes`, it lazily builds a
-    [`Face`][physiotrack.Face] detector to find faces first (tune it with
+    [`Face`][pysen2sem.Face] detector to find faces first (tune it with
     `face_conf` / `face_iou`). The result carries a full-frame `seg_map`, a
     `names` label map, and a 19-class `palette`.
 
@@ -95,7 +95,7 @@ See the [Model Zoo](../model-zoo.md) for every variant.
 | `verbose` | all | `False` | Print backend inference logs. |
 
 `Segmentation.Face` instead takes `face_detector`, `face_conf`, and `face_iou` to
-control its auto-detection step. See [`Segmentation`][physiotrack.Segmentation] for
+control its auto-detection step. See [`Segmentation`][pysen2sem.Segmentation] for
 the full signatures.
 
 ## Working with results
@@ -116,7 +116,7 @@ result = seg.predict(frame, boxes=[[100, 80, 260, 400]])
 ```
 
 For SegFace, each detected face is also recorded as an
-[`Instance`][physiotrack.Instance] carrying its box, so you can slice per-face
+[`Instance`][pysen2sem.Instance] carrying its box, so you can slice per-face
 part maps:
 
 ```python
@@ -125,7 +125,7 @@ for inst in result:                          # iterate detected faces
     face_parts = result.seg_map[y1:y2, x1:x2]
 ```
 
-Render with [`Result.plot`][physiotrack.Result.plot]; pass `masks=True` (the default)
+Render with [`Result.plot`][pysen2sem.Result.plot]; pass `masks=True` (the default)
 to blend the colorized segmentation. When the result carries a `palette` (face
 parsing), that palette is used; otherwise the default segmentation palette applies.
 

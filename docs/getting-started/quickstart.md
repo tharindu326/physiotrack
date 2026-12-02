@@ -1,14 +1,14 @@
 # Quickstart
 
-This page runs Physiotrack end-to-end: load an image with OpenCV, run
+This page runs PySen2Sem end-to-end: load an image with OpenCV, run
 **detection** then **pose**, render the overlays, and finally process a **video** —
-both a manual frame loop and the one-liner [`Video`][physiotrack.Video] pipeline.
+both a manual frame loop and the one-liner [`Video`][pysen2sem.Video] pipeline.
 Every snippet uses the real public API; adapt the file paths to your own media.
 
 !!! note "Before you start"
     Install the package first ([Installation](installation.md)). The first call to
     any model downloads its weights automatically. All examples use
-    `import physiotrack as pt` — the top-level entry point.
+    `import pysen2sem as s2s` — the top-level entry point.
 
 ## 1. Detection on an image
 
@@ -17,12 +17,12 @@ returns an annotated BGR image you can write straight to disk with OpenCV.
 
 ```python
 import cv2
-import physiotrack as pt
+import pysen2sem as s2s
 
 frame = cv2.imread("frame.png")
 
-det = pt.Detection.Person(conf=0.25, iou=0.45, device="cpu")   # configure
-result = det.predict(frame)                                    # -> pt.Result  (or det(frame))
+det = s2s.Detection.Person(conf=0.25, iou=0.45, device="cpu")   # configure
+result = det.predict(frame)                                    # -> s2s.Result  (or det(frame))
 cv2.imwrite("boxes.png", result.plot())                        # annotated overlay
 
 # Iterate the detected instances
@@ -36,7 +36,7 @@ for inst in result:
     `det.predict([img1, img2]) -> list[Result]`.
 
 See the [Detection guide](../guides/detection.md) and the
-[`Detection`][physiotrack.Detection] API for all presets and options.
+[`Detection`][pysen2sem.Detection] API for all presets and options.
 
 For a complete face-specific version with bundled selfie, POV, crowd and VR scenes,
 run `python examples/face_detection/detect_faces.py`. The
@@ -52,15 +52,15 @@ section for why their counts differ.
 
 `Pose.Person()` auto-detects people first (no boxes needed), then estimates
 keypoints. The result is iterable — one entry per person — and each person exposes
-a [`Keypoints`][physiotrack.Keypoints] collection you query by name.
+a [`Keypoints`][pysen2sem.Keypoints] collection you query by name.
 
 ```python
 import cv2
-import physiotrack as pt
+import pysen2sem as s2s
 
 frame = cv2.imread("frame.png")
 
-pose = pt.Pose.Person()
+pose = s2s.Pose.Person()
 result = pose.predict(frame)                 # auto-detects people; or pose.predict(frame, boxes)
 
 print(len(result), "people;", result.architecture)   # "WHOLEBODY" or "COCO"
@@ -77,7 +77,7 @@ cv2.imwrite("pose.png", result.plot())
 - Look up keypoints by name (`by_name("nose")`) or id (`by_id(9)`), or grab array
   views: `person.keypoints.xy`, `.conf`.
 
-See the [Pose guide](../guides/pose.md) and the [`Pose`][physiotrack.Pose] API.
+See the [Pose guide](../guides/pose.md) and the [`Pose`][pysen2sem.Pose] API.
 
 ## 3. Process a video
 
@@ -87,9 +87,9 @@ See the [Pose guide](../guides/pose.md) and the [`Pose`][physiotrack.Pose] API.
 
     ```python
     import cv2
-    import physiotrack as pt
+    import pysen2sem as s2s
 
-    pose = pt.Pose.Person(device=0)
+    pose = s2s.Pose.Person(device=0)
     cap = cv2.VideoCapture("input.mp4")
 
     while True:
@@ -106,25 +106,25 @@ See the [Pose guide](../guides/pose.md) and the [`Pose`][physiotrack.Pose] API.
     ```
 
 === "`Video` pipeline (recommended)"
-    The [`Video`][physiotrack.Video] orchestrator handles capture, batching, the
+    The [`Video`][pysen2sem.Video] orchestrator handles capture, batching, the
     frame loop, overlay compositing, and writing an annotated MP4 + JSON dump:
 
     ```python
-    import physiotrack as pt
+    import pysen2sem as s2s
 
-    video = pt.Video(
+    video = s2s.Video(
         source="input.mp4",
-        detector=pt.Detection.Person(),
-        pose=pt.Pose.Custom(model=pt.Models.Pose.ViTPose.WholeBody.b_wholebody),
-        tracker=pt.Tracker(config=pt.TrackerConfig()),
+        detector=s2s.Detection.Person(),
+        pose=s2s.Pose.Custom(model=s2s.Models.Pose.ViTPose.WholeBody.b_wholebody),
+        tracker=s2s.Tracker(config=s2s.TrackerConfig()),
         output_dir="output",
     )
     data = video.run(output_video="out.mp4", output_json="out.json")
     print(f"processed {len(data)} frames")
     ```
 
-    A single-model pipeline is just as valid — e.g. `pt.Video(source="clip.mp4",
-    pose=pt.Pose.VRStudent()).run("out.mp4", "out.json")`.
+    A single-model pipeline is just as valid — e.g. `s2s.Video(source="clip.mp4",
+    pose=s2s.Pose.VRStudent()).run("out.mp4", "out.json")`.
 
 !!! warning "Detector + `Pose.Custom`"
     When you combine an explicit `detector=` with a pose estimator in `Video`, the

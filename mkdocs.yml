@@ -1,13 +1,14 @@
-site_name: Physiotrack
+site_name: PySen2Sem (formerly Physiotrack)
 site_description: >-
-  Physiotrack — a Python toolkit for contactless human understanding from RGB
-  video: detection, 2D/3D pose, segmentation, depth, face analysis, multi-object
-  tracking, and physiological/motion signals (rPPG, joint angles, ROM).
-site_author: Tharindu Ekanayake
-site_url: https://tharindu326.github.io/physiotrack/
-repo_url: https://github.com/tharindu326/physiotrack
-repo_name: tharindu326/physiotrack
-copyright: Copyright &copy; 2026 Physiotrack
+  PySen2Sem (formerly Physiotrack): an open-source Python framework that turns
+  sensor data about people into interpretable information for intelligent systems.
+  Released for RGB video: detection, 2D/3D pose, segmentation, depth, face analysis,
+  multi-object tracking, and physiological/motion signals (rPPG, joint angles, ROM).
+site_author: Multimodal Sensing Lab, University of Oulu
+site_url: https://multimodal-sensing-lab.github.io/pysen2sem/
+repo_url: https://github.com/Multimodal-Sensing-Lab/pysen2sem
+repo_name: Multimodal-Sensing-Lab/pysen2sem
+copyright: Copyright &copy; 2025–2026 Tharindu Ekanayake and the PySen2Sem contributors · Multimodal Sensing Lab, University of Oulu
 docs_dir: docs
 
 # Internal design/paper docs live under docs/ but are not part of the site.
@@ -148,9 +149,9 @@ plugins:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/tharindu326/physiotrack
+      link: https://github.com/Multimodal-Sensing-Lab/pysen2sem
     - icon: fontawesome/brands/python
-      link: https://pypi.org/project/physiotrack/
+      link: https://pypi.org/project/pysen2sem/
   generator: false
 
 nav:

@@ -1,20 +1,20 @@
 # Core Concepts
 
-Physiotrack has one job: make contactless human understanding **predictable**.
+PySen2Sem has one job: make contactless human understanding **predictable**.
 Learn the small set of conventions on this page and every subsystem —
 detection, pose, segmentation, depth, face, signals — behaves the same way.
 
 ## The four-step rhythm
 
-Every image predictor ([`Detection`][physiotrack.Detection],
-[`Pose`][physiotrack.Pose], [`Segmentation`][physiotrack.Segmentation],
-[`Depth`][physiotrack.Depth], [`Face`][physiotrack.Face]) follows the identical
+Every image predictor ([`Detection`][pysen2sem.Detection],
+[`Pose`][pysen2sem.Pose], [`Segmentation`][pysen2sem.Segmentation],
+[`Depth`][pysen2sem.Depth], [`Face`][pysen2sem.Face]) follows the identical
 pattern — modeled on Ultralytics / MediaPipe / scikit-learn:
 
 ```python
-import physiotrack as pt
+import pysen2sem as s2s
 
-model  = pt.Detection.Person(conf=0.25, iou=0.45, device=0)   # 1. configure the MODEL
+model  = s2s.Detection.Person(conf=0.25, iou=0.45, device=0)   # 1. configure the MODEL
 result = model.predict(image)                                 # 2. predict (or: model(image))
 data   = result.boxes                                         # 3. read structured data
 frame  = result.plot()                                        # 4. draw the overlay
@@ -26,9 +26,9 @@ Three rules make this hold everywhere:
     1. **One verb.** Every predictor exposes `.predict(img)` and is callable.
        Batch with a list: `predict([img, img, ...]) -> list[Result]`.
     2. **One return type.** Every predictor returns a rich
-       [`Result`][physiotrack.Result] object — never tuples in mixed orders.
+       [`Result`][pysen2sem.Result] object — never tuples in mixed orders.
     3. **Rendering lives on the result, not the model.**
-       [`result.plot(...)`][physiotrack.Result.plot] draws the overlay;
+       [`result.plot(...)`][pysen2sem.Result.plot] draws the overlay;
        constructors only *configure* the model.
 
 ## Presets vs. `Custom`
@@ -38,17 +38,17 @@ hatch. Presets pin a validated model for a task; `Custom` lets you name any
 registry entry.
 
 ```python
-pt.Detection.Person()                                          # preset
-pt.Detection.Custom(model=pt.Models.Detection.YOLO.VR.m_vr)    # any validated model
-pt.Pose.Custom(model=pt.Models.Pose.ViTPose.WholeBody.l_wholebody)
+s2s.Detection.Person()                                          # preset
+s2s.Detection.Custom(model=s2s.Models.Detection.YOLO.VR.m_vr)    # any validated model
+s2s.Pose.Custom(model=s2s.Models.Pose.ViTPose.WholeBody.l_wholebody)
 ```
 
 | Predictor | Presets |
 |-----------|---------|
-| [`Detection`][physiotrack.Detection] | `.Person` · `.VR` · `.VRStudent` · `.Custom` (face detectors: [`Face`][physiotrack.Face], [`VRFace`][physiotrack.VRFace]) |
-| [`Pose`][physiotrack.Pose] | `.Person` · `.VRStudent` · `.Custom` |
-| [`Segmentation`][physiotrack.Segmentation] | `.Person` · `.VRHead` · `.BodyPart` · `.Face` · `.Custom` |
-| [`Depth`][physiotrack.Depth] | `.DepthAnythingV2Small` · `Base` · `Large` · `.ZipDepth` · `.ZipDepthNPU` · `.Custom` |
+| [`Detection`][pysen2sem.Detection] | `.Person` · `.VR` · `.VRStudent` · `.Custom` (face detectors: [`Face`][pysen2sem.Face], [`VRFace`][pysen2sem.VRFace]) |
+| [`Pose`][pysen2sem.Pose] | `.Person` · `.VRStudent` · `.Custom` |
+| [`Segmentation`][pysen2sem.Segmentation] | `.Person` · `.VRHead` · `.BodyPart` · `.Face` · `.Custom` |
+| [`Depth`][pysen2sem.Depth] | `.DepthAnythingV2Small` · `Base` · `Large` · `.ZipDepth` · `.ZipDepthNPU` · `.Custom` |
 
 `device` and `verbose` are accepted by the detection, pose, segmentation and depth
 predictors. The [face stages](../guides/face.md) take `device` where they run a network
@@ -73,7 +73,7 @@ det(frame)                              # calling is an alias for predict
 
 A sequence always returns a list — a one-element list gives a one-element list of
 results — so code that batches does not need a special case for `n == 1`. For video,
-use [`Video`][physiotrack.Video] rather than passing a video path here.
+use [`Video`][pysen2sem.Video] rather than passing a video path here.
 
 ## The `Result` family
 
@@ -82,15 +82,15 @@ the task, but the container and accessors are uniform.
 
 | Task | Returns | Key attributes |
 |------|---------|----------------|
-| detect / pose / segment / face | [`Result`][physiotrack.Result] | `.boxes`, `.instances`, `.keypoints`, `.seg_map`, `.architecture`, `.plot()`, `.to_dict()` |
-| depth | [`DepthResult`][physiotrack.DepthResult] | `.depth`, `.normalized()`, `.plot(colormap=...)` |
-| track | [`TrackResult`][physiotrack.TrackResult] | `.instances`, `.ids`, `.boxes`, `.plot(frame)` |
+| detect / pose / segment / face | [`Result`][pysen2sem.Result] | `.boxes`, `.instances`, `.keypoints`, `.seg_map`, `.architecture`, `.plot()`, `.to_dict()` |
+| depth | [`DepthResult`][pysen2sem.DepthResult] | `.depth`, `.normalized()`, `.plot(colormap=...)` |
+| track | [`TrackResult`][pysen2sem.TrackResult] | `.instances`, `.ids`, `.boxes`, `.plot(frame)` |
 
 A `Result` is **iterable** and **indexable** — iterating yields the per-detection
-[`Instance`][physiotrack.Instance] objects:
+[`Instance`][pysen2sem.Instance] objects:
 
 ```python
-result = pt.Pose.Person().predict(frame)
+result = s2s.Pose.Person().predict(frame)
 
 len(result)                 # number of people
 first  = result[0]          # -> Instance
@@ -103,12 +103,12 @@ Read more on the [Result objects](../api/results.md) page.
 
 ## The object model: Instance → Keypoints → Keypoint
 
-Each [`Instance`][physiotrack.Instance] is one detected subject, exposing
+Each [`Instance`][pysen2sem.Instance] is one detected subject, exposing
 `.id`, `.box`, `.confidence`, `.cls` / `.cls_name`, `.mask`, `.orientation`, and
 `.keypoints` (when applicable).
 
-[`Keypoints`][physiotrack.Keypoints] is a queryable collection of
-[`Keypoint`][physiotrack.Keypoint] objects — look them up by name or id, or take
+[`Keypoints`][pysen2sem.Keypoints] is a queryable collection of
+[`Keypoint`][pysen2sem.Keypoint] objects — look them up by name or id, or take
 array views:
 
 ```python
@@ -127,12 +127,12 @@ The keypoint names/ids follow the result's `architecture` — `"COCO"` (17) or
 ## The `Models` registry & auto-download
 
 Weights are never hard-coded paths. They are addressed through the
-[`Models`][physiotrack.Models] registry as
+[`Models`][pysen2sem.Models] registry as
 `Models.<Task>.<Backend>.<Variant>`, and **download automatically on first use**
 (Hugging Face, or Ultralytics for YOLO/RT-DETR), then cache locally.
 
 ```python
-from physiotrack import Models
+from pysen2sem import Models
 
 Models.Detection.YOLO.PERSON.m_person       # YOLO person detector
 Models.Pose.ViTPose.WholeBody.b_wholebody   # ViTPose whole-body
@@ -166,24 +166,24 @@ one   = model.predict(img)            # -> Result
 many  = model.predict([img1, img2])   # -> [Result, Result]
 ```
 
-The [`Video`][physiotrack.Video] pipeline batches internally via its
+The [`Video`][pysen2sem.Video] pipeline batches internally via its
 `batch_size` argument.
 
 ## The `Video` orchestrator
 
-For streams and files, [`Video`][physiotrack.Video] composes any subset of the
+For streams and files, [`Video`][pysen2sem.Video] composes any subset of the
 subsystems into one end-to-end pipeline — capture, batching, per-frame inference,
 overlay compositing, and writing an annotated MP4 + JSON. You attach
 already-constructed predictors and call `.run()`:
 
 ```python
-import physiotrack as pt
+import pysen2sem as s2s
 
-video = pt.Video(
+video = s2s.Video(
     source="input.mp4",
-    detector=pt.Detection.Person(),
-    pose=pt.Pose.Custom(model=pt.Models.Pose.ViTPose.WholeBody.b_wholebody),
-    tracker=pt.Tracker(config=pt.TrackerConfig()),
+    detector=s2s.Detection.Person(),
+    pose=s2s.Pose.Custom(model=s2s.Models.Pose.ViTPose.WholeBody.b_wholebody),
+    tracker=s2s.Tracker(config=s2s.TrackerConfig()),
     output_dir="output",
 )
 data = video.run(output_video="out.mp4", output_json="out.json")
@@ -197,14 +197,14 @@ the [`Video` API](../api/video.md).
 ## Where things live (imports)
 
 ```text
-physiotrack             # predictors, Models, Video, Result family, canonicalization
-physiotrack.signals     # rPPG (POS/CHROM/LGI/OMIT), HeartRateEstimator,
+pysen2sem             # predictors, Models, Video, Result family, canonicalization
+pysen2sem.signals     # rPPG (POS/CHROM/LGI/OMIT), HeartRateEstimator,
                         #   joint_angles, compute_rom_angles, filters, metrics, plotters
-physiotrack.pose        # keypoint name maps (COCO_WHOLEBODY_NAMES, HUMAN26M_NAMES)
-physiotrack.face        # drawing helpers (draw_axis, plot_pose_cube)
+pysen2sem.pose        # keypoint name maps (COCO_WHOLEBODY_NAMES, HUMAN26M_NAMES)
+pysen2sem.face        # drawing helpers (draw_axis, plot_pose_cube)
 ```
 
-You never reach into internal module paths — the top-level `physiotrack` package
+You never reach into internal module paths — the top-level `pysen2sem` package
 and the named subpackages expose everything documented in the
 [API Reference](../api/index.md).
 

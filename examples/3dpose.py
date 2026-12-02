@@ -4,7 +4,7 @@
 pass feeds straight into the lifter without a JSON round-trip. Use `predict_json`
 instead when the 2D pass already wrote a file (see the bottom of this script).
 """
-from physiotrack import CanonicalView, Models, Pose, Pose3D, Video
+from pysen2sem import CanonicalView, Models, Pose, Pose3D, Video
 
 VIDEO = "BV_S17_cut1.mp4"
 

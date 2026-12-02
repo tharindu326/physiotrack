@@ -4,11 +4,11 @@
 face orientation, depth, and overlay rendering — with a single configurable object. See the
 [Video Pipeline guide](../guides/video.md).
 
-`run()` returns a [`VideoResults`][physiotrack.VideoResults] sequence of
-[`FrameResult`][physiotrack.FrameResult] objects, so the per-frame subjects remain
-[`Instance`][physiotrack.Instance] objects with named keypoints rather than plain dicts.
+`run()` returns a [`VideoResults`][pysen2sem.VideoResults] sequence of
+[`FrameResult`][pysen2sem.FrameResult] objects, so the per-frame subjects remain
+[`Instance`][pysen2sem.Instance] objects with named keypoints rather than plain dicts.
 
-::: physiotrack.Video
+::: pysen2sem.Video
 
 ## Capture helpers
 
@@ -16,8 +16,8 @@ Exported so a hand-written capture loop behaves the same way the orchestrator do
 same orientation handling, and a writer that cannot silently fail when an encoder is
 missing.
 
-::: physiotrack.capture.resolve_rotation
+::: pysen2sem.capture.resolve_rotation
 
-::: physiotrack.capture.apply_rotation
+::: pysen2sem.capture.apply_rotation
 
-::: physiotrack.capture.open_video_writer
+::: pysen2sem.capture.open_video_writer

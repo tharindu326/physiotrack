@@ -5,9 +5,9 @@ scene:
 
 | Detector | Output class | What its boxes mean |
 | --- | --- | --- |
-| `physiotrack.Detection.VR` | `VR-head` | the headset/head region |
-| `physiotrack.Detection.VRStudent` | `VR-person` | the full body of a person using VR |
-| `physiotrack.Detection.Person` | `person` | any person, with or without a headset |
+| `pysen2sem.Detection.VR` | `VR-head` | the headset/head region |
+| `pysen2sem.Detection.VRStudent` | `VR-person` | the full body of a person using VR |
+| `pysen2sem.Detection.Person` | `person` | any person, with or without a headset |
 
 From the repository root:
 

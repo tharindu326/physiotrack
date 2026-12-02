@@ -16,15 +16,15 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-import physiotrack as pt
-from physiotrack.core.overlay import draw_info_panel
-from physiotrack.core.predictor import load_image
+import pysen2sem as s2s
+from pysen2sem.core.overlay import draw_info_panel
+from pysen2sem.core.predictor import load_image
 
 EXAMPLE_DIR = Path(__file__).resolve().parent
 DEFAULT_INPUT = EXAMPLE_DIR / "data"
 DEFAULT_OUTPUT = EXAMPLE_DIR / "results"
 IMAGE_EXTENSIONS = {".bmp", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"}
-FACE_MODELS = pt.Models.Detection.YOLO.FACE
+FACE_MODELS = s2s.Models.Detection.YOLO.FACE
 
 
 def parse_args() -> argparse.Namespace:
@@ -60,7 +60,7 @@ def main() -> None:
     (output_dir / "annotated").mkdir(parents=True, exist_ok=True)
     (output_dir / "predictions").mkdir(parents=True, exist_ok=True)
     model = FACE_MODELS[args.model]
-    detector = pt.Face(model=model, conf=args.conf, iou=args.iou, device=args.device)
+    detector = s2s.Face(model=model, conf=args.conf, iou=args.iou, device=args.device)
 
     rows = []
     for path in paths:
@@ -94,8 +94,8 @@ def main() -> None:
         writer.writerows(rows)
 
     (output_dir / "run.json").write_text(json.dumps({
-        "physiotrack": pt.__version__,
-        "model": pt.Models.path_of(model),
+        "pysen2sem": s2s.__version__,
+        "model": s2s.Models.path_of(model),
         "device": args.device,
         "confidence_threshold": args.conf,
         "nms_iou_threshold": args.iou,

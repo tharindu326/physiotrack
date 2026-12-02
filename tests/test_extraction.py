@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from physiotrack.signals import POS, CHROM, LGI, OMIT, bandpass_filter, bvp_to_hr
+from pysen2sem.signals import POS, CHROM, LGI, OMIT, bandpass_filter, bvp_to_hr
 from _synth import synth_rgb
 
 

@@ -1,5 +1,5 @@
 
-from physiotrack import Segmentation, Models
+from pysen2sem import Segmentation, Models
 import cv2
 from pathlib import Path
 
@@ -90,7 +90,7 @@ def run_segmentation_example():
     print("Integration Example (like in motion.py):")
     print("="*60)
     print("""
-    from physiotrack import Segmentation, Models
+    from pysen2sem import Segmentation, Models
 
     # Initialize segmentor (similar to detector)
     segmentor = Segmentation.VRHead(

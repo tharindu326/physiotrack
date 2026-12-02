@@ -10,8 +10,8 @@ The learned 3DPCNet path is not covered here: it needs a downloaded checkpoint.
 import numpy as np
 import pytest
 
-import physiotrack as pt
-from physiotrack.pose.canonicalizer import CanonicalView, PoseCanonicalizer
+import pysen2sem as s2s
+from pysen2sem.pose.canonicalizer import CanonicalView, PoseCanonicalizer
 
 
 @pytest.fixture
@@ -106,14 +106,14 @@ class TestDispatch:
     def test_module_entry_point_matches_the_class(self, poses):
         for view in CanonicalView:
             assert np.array_equal(
-                pt.canonicalize_pose(poses, view=view),
+                s2s.canonicalize_pose(poses, view=view),
                 PoseCanonicalizer.to_canonical_geometric(poses, view),
             )
 
     def test_geometric_is_the_default_model(self, poses):
         # None must mean "geometric", not "no canonicalization".
         assert np.array_equal(
-            pt.canonicalize_pose(poses, model=None, view="front"),
+            s2s.canonicalize_pose(poses, model=None, view="front"),
             PoseCanonicalizer.to_canonical_geometric(poses, CanonicalView.FRONT),
         )
 

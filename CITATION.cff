@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "PhysioTrack: contactless human sensing and body-signal extraction from RGB video"
+title: "PySen2Sem (formerly Physiotrack): from sensing to semantics for human understanding"
 message: "If you use this software, please cite it using these metadata."
 type: software
 authors:
@@ -8,16 +8,22 @@ authors:
     family-names: Ekanayake
     email: physiotrack.ai@gmail.com
     affiliation: "Center for Machine Vision and Signal Analysis, University of Oulu"
-repository-code: "https://github.com/tharindu326/physiotrack"
-url: "https://tharindu326.github.io/physiotrack/"
+  - given-names: Constantino
+    family-names: Álvarez Casado
+    affiliation: "Center for Machine Vision and Signal Analysis, University of Oulu"
+repository-code: "https://github.com/Multimodal-Sensing-Lab/pysen2sem"
+url: "https://multimodal-sensing-lab.github.io/pysen2sem/"
 abstract: >-
-  PhysioTrack is an open-source Python library for contactless human sensing from
-  monocular RGB video. It provides person and face detection, multi-object tracking,
+  PySen2Sem, formerly Physiotrack, is an open-source Python framework that turns
+  sensor data about people into interpretable information for intelligent systems.
+  The released version works on monocular RGB video. It provides person and face detection, multi-object tracking,
   2D and 3D pose estimation with viewpoint canonicalization, face parsing and head
   orientation, body-part segmentation, monocular depth estimation, and extraction of
   physiological signals — remote photoplethysmography heart rate, heart-rate
   variability, and respiration — behind one unified predictor API.
 keywords:
+  - human sensing
+  - multimodal sensing
   - computer vision
   - human pose estimation
   - remote photoplethysmography

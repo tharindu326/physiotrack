@@ -1,153 +1,44 @@
-"""Physiotrack — a Python toolkit for contactless human understanding.
+"""Compatibility alias: the library is now imported as ``pysen2sem``.
 
-Quick start::
-
-    import physiotrack as pt
-
-    det = pt.Detection.Person()
-    result = det.predict(frame)          # -> pt.Result
-    annotated = result.plot()
-
-Every image predictor (Detection, Pose, Segmentation, Depth, Face) exposes
-``.predict()`` (and is callable), returning a unified result object whose
-``.plot()`` draws the overlay. Full API reference:
-https://tharindu326.github.io/physiotrack/
+``import physiotrack`` keeps working so that existing scripts and notebooks run
+unchanged. It returns the ``pysen2sem`` package itself, and any
+``physiotrack.<submodule>`` resolves to the matching ``pysen2sem`` module, so both
+names always refer to the same objects. New code should import ``pysen2sem``.
 """
+import importlib
+import importlib.abc
+import importlib.util
+import sys
+import warnings
 
-from importlib.metadata import PackageNotFoundError, version as _version
+import pysen2sem
 
-try:
-    __version__ = _version("physiotrack")
-except PackageNotFoundError:  # running from a source tree that was never installed
-    __version__ = "0.0.0.dev0"
-
-# --- Model registry -----------------------------------------------------------
-from ._logging import set_log_level
-from ._paths import migrate_weight_cache
-from .models import Models
-
-# --- Unified result objects ---------------------------------------------------
-from .results import (Result, DepthResult, Pose3DResult, TrackResult, FrameResult,
-                      VideoResults, Instance, Keypoint, Keypoints, ResultMeta)
-
-# The lazy names below are invisible to anything that reads this file without running
-# it -- type checkers, IDE completion, and the mkdocstrings/griffe pass that builds the
-# API reference. Declaring them under TYPE_CHECKING makes the public surface statically
-# resolvable while keeping the import cost at zero: the block never executes at runtime,
-# so ``__getattr__`` still does the real work on first access.
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from .capture import Video
-    from .depth import Depth
-    from .detect import Detection
-    from .face import (Face, FaceExpression, FaceLandmarks, FaceOrientation, FaceQuality,
-                       FaceRegions, GazeEstimator, VRFace)
-    from .modules._3DCPNet.inference import (apply_3dpcnet_transform,
-                                             reverse_3dpcnet_transform)
-    from .pose import Pose
-    from .pose.canonicalizer import CanonicalView, PoseCanonicalizer, canonicalize_pose
-    from .pose.evaluate import (calculate_mpjpe, calculate_pampjpe,
-                                calculate_rotation_error, evaluate_canonicalization,
-                                evaluate_pose_predictions)
-    from .pose.pose3D import Pose3D
-    from .segment import Segmentation
-    from .trackers import Tracker, TrackerConfig
+warnings.warn(
+    "The 'physiotrack' package was renamed to 'pysen2sem'. "
+    "Replace 'import physiotrack' with 'import pysen2sem'.",
+    DeprecationWarning,
+    stacklevel=2,
+)
 
 
-# Everything below is resolved on first attribute access rather than at import time.
-#
-# Each entry maps a public name to the module that defines it. Importing a predictor
-# pulls in its model backend (torch, ultralytics, timm, matplotlib), which used to
-# make a bare ``import physiotrack`` cost seconds and load thousands of modules even
-# to read a docstring. Subpackages now import their backends from ``.modules``
-# directly instead of from this module, so nothing here has to be eager.
-_LAZY_ATTRS = {
-    # high-level predictors
-    "Detection": ".detect",
-    "Segmentation": ".segment",
-    "Pose": ".pose",
-    "Pose3D": ".pose.pose3D",
-    "Depth": ".depth",
-    "Face": ".face",
-    "VRFace": ".face",
-    "FaceOrientation": ".face",
-    "FaceLandmarks": ".face",
-    "FaceExpression": ".face",
-    "GazeEstimator": ".face",
-    "FaceQuality": ".face",
-    "FaceRegions": ".face",
-    # tracking
-    "Tracker": ".trackers",
-    "TrackerConfig": ".trackers",
-    # orchestrator
-    "Video": ".capture",
-    # pose post-processing
-    "PoseCanonicalizer": ".pose.canonicalizer",
-    "canonicalize_pose": ".pose.canonicalizer",
-    "CanonicalView": ".pose.canonicalizer",
-    "apply_3dpcnet_transform": ".modules._3DCPNet.inference",
-    "reverse_3dpcnet_transform": ".modules._3DCPNet.inference",
-    "evaluate_pose_predictions": ".pose.evaluate",
-    "evaluate_canonicalization": ".pose.evaluate",
-    "calculate_mpjpe": ".pose.evaluate",
-    "calculate_pampjpe": ".pose.evaluate",
-    "calculate_rotation_error": ".pose.evaluate",
-}
+class _AliasFinder(importlib.abc.MetaPathFinder, importlib.abc.Loader):
+    """Resolve ``physiotrack.x.y`` to the already-importable ``pysen2sem.x.y``."""
 
-# Subpackages reachable as attributes (``pt.signals.joint_angles``) without being
-# imported up front.
-_LAZY_SUBMODULES = ("signals", "detect", "segment", "pose", "depth", "face",
-                    "trackers", "capture", "core", "utils", "models", "results")
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname.startswith("physiotrack."):
+            return importlib.util.spec_from_loader(fullname, self)
+        return None
+
+    def create_module(self, spec):
+        return None
+
+    def exec_module(self, module):
+        name = module.__name__
+        # The import system returns whatever sits in sys.modules after this call,
+        # so the old name ends up bound to the real module, not to a copy of it.
+        sys.modules[name] = importlib.import_module("pysen2sem" + name[len("physiotrack"):])
 
 
-def __getattr__(name):
-    """Resolve public names on first access (PEP 562)."""
-    import importlib
-
-    if name in _LAZY_ATTRS:
-        module = importlib.import_module(_LAZY_ATTRS[name], __name__)
-        value = getattr(module, name)
-        globals()[name] = value  # cache so later lookups skip this path
-        return value
-    if name in _LAZY_SUBMODULES:
-        module = importlib.import_module(f".{name}", __name__)
-        globals()[name] = module
-        return module
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-
-
-def __dir__():
-    """Expose the lazily-loaded names to ``dir()`` and tab completion."""
-    return sorted(set(globals()) | set(_LAZY_ATTRS) | set(_LAZY_SUBMODULES))
-
-
-__all__ = [
-    # package metadata
-    "__version__",
-    # predictors
-    "Detection", "Pose", "Pose3D", "Segmentation", "Depth",
-    "Face", "VRFace", "FaceOrientation", "FaceLandmarks", "FaceExpression",
-    "GazeEstimator", "FaceQuality", "FaceRegions",
-    # tracking
-    "Tracker", "TrackerConfig",
-    # orchestrator
-    "Video",
-    # registry
-    "Models",
-    # logging
-    "set_log_level",
-    # weight cache
-    "migrate_weight_cache",
-    # results
-    "Result", "DepthResult", "Pose3DResult", "TrackResult", "FrameResult",
-    "VideoResults",
-    "Instance", "Keypoint", "Keypoints", "ResultMeta",
-    # signal extraction and analysis (rPPG/HRV/respiration, motion features, plots)
-    "signals",
-    # pose post-processing
-    "PoseCanonicalizer", "canonicalize_pose", "CanonicalView",
-    "apply_3dpcnet_transform", "reverse_3dpcnet_transform",
-    "evaluate_pose_predictions", "evaluate_canonicalization",
-    "calculate_mpjpe", "calculate_pampjpe", "calculate_rotation_error",
-]
+if not any(type(finder).__name__ == "_AliasFinder" for finder in sys.meta_path):
+    sys.meta_path.insert(0, _AliasFinder())
+sys.modules[__name__] = pysen2sem

@@ -1,6 +1,6 @@
 # Get Started
 
-Everything you need to install Physiotrack and run your first prediction. If you
+Everything you need to install PySen2Sem and run your first prediction. If you
 are new, work through these three pages in order — install the package, run a
 hands-on example, then learn the handful of concepts that make the whole library
 predictable.
@@ -14,7 +14,7 @@ predictable.
     Install from source, choose a PyTorch/CUDA build, and set up the optional video
     codec. Weights auto-download on first use.
 
-    [:octicons-arrow-right-24: Install Physiotrack](installation.md)
+    [:octicons-arrow-right-24: Install PySen2Sem](installation.md)
 
 -   :material-rocket-launch:{ .lg .middle } **Quickstart**
 

@@ -1,14 +1,14 @@
 # Face Detection & Tracking Examples
 
-PhysioTrack includes runnable, self-contained examples with small synthetic
+PySen2Sem includes runnable, self-contained examples with small synthetic
 inputs. They are designed to answer three practical questions: does the model run,
 what did it return, and how can those results be inspected outside Python?
 
 | Example | Input | Main outputs |
 | --- | --- | --- |
-| [`examples/face_detection`](https://github.com/tharindu326/physiotrack/tree/main/examples/face_detection) | four scene images | annotated PNGs, per-image JSON, `summary.csv`, `run.json` |
-| [`examples/face_tracking`](https://github.com/tharindu326/physiotrack/tree/main/examples/face_tracking) | one 10-second clip | annotated MP4, per-frame JSON, track CSV |
-| [`examples/face_analysis`](https://github.com/tharindu326/physiotrack/tree/main/examples/face_analysis) | the selfie image and the clip | every face stage on an image; per-face blinks and mouth motion over the video |
+| [`examples/face_detection`](https://github.com/Multimodal-Sensing-Lab/pysen2sem/tree/main/examples/face_detection) | four scene images | annotated PNGs, per-image JSON, `summary.csv`, `run.json` |
+| [`examples/face_tracking`](https://github.com/Multimodal-Sensing-Lab/pysen2sem/tree/main/examples/face_tracking) | one 10-second clip | annotated MP4, per-frame JSON, track CSV |
+| [`examples/face_analysis`](https://github.com/Multimodal-Sensing-Lab/pysen2sem/tree/main/examples/face_analysis) | the selfie image and the clip | every face stage on an image; per-face blinks and mouth motion over the video |
 
 The generated `results/` directories are ignored by Git. Run the scripts locally,
 inspect their outputs, and commit only deliberate documentation assets—not an entire
@@ -26,7 +26,7 @@ inference run.
 
 ## Detect faces in images
 
-From the repository root, after installing PhysioTrack:
+From the repository root, after installing PySen2Sem:
 
 ```bash
 python examples/face_detection/detect_faces.py
@@ -45,8 +45,8 @@ python examples/face_detection/detect_faces.py --input path/to/one_image.jpg
 Each annotated image has normal face boxes and confidence labels plus a top-left
 panel containing:
 
-- `Faces detected`: the number of [`Instance`][physiotrack.Instance] objects in
-  this image's [`Result`][physiotrack.Result];
+- `Faces detected`: the number of [`Instance`][pysen2sem.Instance] objects in
+  this image's [`Result`][pysen2sem.Result];
 - `Detector`: the exact checkpoint filename, such as `yolov11m-face.pt`;
 - `Device`: the requested compute device.
 
@@ -75,8 +75,8 @@ examples/face_detection/results/
 | `faces_detected` | number of boxes retained after confidence filtering and NMS |
 | `mean_confidence`, `minimum_confidence` | summaries of the retained face confidences; blank when none were found |
 
-Each per-image JSON is exactly [`Result.to_json()`][physiotrack.Result.to_json], so it
-reloads with [`Result.from_dict`][physiotrack.Result.from_dict]:
+Each per-image JSON is exactly [`Result.to_json()`][pysen2sem.Result.to_json], so it
+reloads with [`Result.from_dict`][pysen2sem.Result.from_dict]:
 
 ```json
 {
@@ -138,19 +138,19 @@ python examples/face_tracking/track_faces.py --input path/to/video.mp4 --show
 ```
 
 This is **tracking by detection**, and it is plain composition of two predictors
-through the core [`Video`][physiotrack.Video] pipeline — the same pattern as
+through the core [`Video`][pysen2sem.Video] pipeline — the same pattern as
 `examples/pose_video.py` and `examples/tracker_aided_pose_video.py`:
 
 ```python
-detector = pt.Face(model=..., conf=..., iou=..., device=...)
-tracker  = pt.Tracker(pt.TrackerConfig(tracker_type="ocsort", classes=[0]))
-video    = pt.Video(source=..., detector=detector, tracker=tracker, output_dir=...)
+detector = s2s.Face(model=..., conf=..., iou=..., device=...)
+tracker  = s2s.Tracker(s2s.TrackerConfig(tracker_type="ocsort", classes=[0]))
+video    = s2s.Video(source=..., detector=detector, tracker=tracker, output_dir=...)
 results  = video.run(output_video, output_json)
 ```
 
 `Video` runs the face detector per frame, feeds the boxes to the stateful tracker,
 draws IDs and trails, writes the annotated video (H.264 when available, MPEG-4
-otherwise), and returns one [`FrameResult`][physiotrack.FrameResult] per frame whose
+otherwise), and returns one [`FrameResult`][pysen2sem.FrameResult] per frame whose
 instances carry persistent track `id`s (`task="track"`). The script then derives a
 per-track CSV from those results in a few lines.
 
@@ -163,7 +163,7 @@ through a missed detection.
 | Output | Contents |
 | --- | --- |
 | `*_tracked.mp4` | boxes, temporary IDs, and trails; source audio is not copied |
-| `*_result.json` | the serialized [`VideoResults`][physiotrack.VideoResults] — one record per frame with `frame_id`, `timestamp`, and tracked `instances` |
+| `*_result.json` | the serialized [`VideoResults`][pysen2sem.VideoResults] — one record per frame with `frame_id`, `timestamp`, and tracked `instances` |
 | `*_tracks.csv` | one row per active track per frame: time, ID, box, confidence and class |
 
 One JSON frame record has this shape:
@@ -181,7 +181,7 @@ One JSON frame record has this shape:
 
 This is the same per-frame schema every `Video` pipeline produces (see the
 [Video guide](video.md)), so the output feeds any tooling that already consumes
-PhysioTrack results.
+PySen2Sem results.
 
 !!! warning "A track ID is not identity recognition"
     An ID is a temporary association inside one tracker run. It can change after a
@@ -198,7 +198,7 @@ the [face validation guide](face-validation.md) explains the separation.
 
 ## Analyse faces
 
-The [face analysis examples](https://github.com/tharindu326/physiotrack/tree/main/examples/face_analysis)
+The [face analysis examples](https://github.com/Multimodal-Sensing-Lab/pysen2sem/tree/main/examples/face_analysis)
 go beyond boxes and tracks. `analyze_image.py` chains every
 [face stage](face.md) on the selfie and prints each face's head pose, expression,
 eye and mouth aspect ratios, iris position and gaze. `analyze_video.py` runs the stages
@@ -206,7 +206,7 @@ inside `Video` on the tracking clip and reports each face's blinks, blink rate a
 mouth movement with the [face signals](signals.md#face-signals):
 
 ```bash
-pip install "physiotrack[face]"
+pip install "pysen2sem[face]"
 python examples/face_analysis/analyze_image.py
 python examples/face_analysis/analyze_video.py --gaze
 ```

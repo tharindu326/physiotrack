@@ -1,4 +1,4 @@
-from physiotrack import Pose, Models
+from pysen2sem import Pose, Models
 import cv2
 
 image = cv2.imread('frame_1.png')

@@ -17,7 +17,7 @@ flowchart LR
 Always review the current licence and access terms at the official source before
 downloading, using, or redistributing a dataset.
 
-| Dataset | Appropriate PhysioTrack use | Important distinction |
+| Dataset | Appropriate PySen2Sem use | Important distinction |
 | --- | --- | --- |
 | [WIDER FACE](https://shuoyang1213.me/WIDERFACE/) | primary face-box precision/recall and AP on the official easy, medium and hard validation subsets | face boxes; keep the official split and evaluation protocol |
 | [FDDB](https://vis-www.cs.umass.edu/fddb/) | secondary unconstrained face-detection check | annotations are ellipses, so document the official rectangle conversion/evaluation protocol |
@@ -63,7 +63,7 @@ sample_selection: all
 excluded_samples: []
 ground_truth_format: xyxy_face_boxes
 prediction_model: yolov11m-face.pt
-physiotrack_commit: <git-sha>
+pysen2sem_commit: <git-sha>
 confidence_threshold: 0.25
 nms_iou_threshold: 0.45
 device: cuda
@@ -76,14 +76,14 @@ declared multi-object tracking metric—not visually relabelled after the run.
 ## Reporting checklist
 
 - State whether the input is a demonstration sample or a labelled benchmark.
-- Name the model weights, PhysioTrack commit, device, software versions and image
+- Name the model weights, PySen2Sem commit, device, software versions and image
   size.
 - Record confidence/NMS thresholds and any excluded samples.
 - Use the benchmark's official split and protocol where one exists.
 - Report uncertainty or variation where appropriate; do not infer demographic
   fairness from a few curated scenes.
 - Keep face detection, head detection, person detection, tracking, and recognition
-  claims separate. PhysioTrack's face-tracking example performs no recognition.
+  claims separate. PySen2Sem's face-tracking example performs no recognition.
 
 ## Results of the project validation
 

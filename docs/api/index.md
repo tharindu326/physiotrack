@@ -1,12 +1,12 @@
 # API Reference
 
-The complete public API of Physiotrack. Every symbol on these pages is exported
-from the top-level `physiotrack` package (or `physiotrack.signals`) and is part of
+The complete public API of PySen2Sem (formerly Physiotrack). Every symbol on these pages is exported
+from the top-level `pysen2sem` package (or `pysen2sem.signals`) and is part of
 the supported, documented surface. Pages are generated directly from the source
 docstrings, so they always match the installed version.
 
 ```python
-import physiotrack as pt
+import pysen2sem as s2s
 ```
 
 ## Predictors

@@ -1,13 +1,13 @@
 # Third-party components and licensing
 
-PhysioTrack itself is licensed **GPL-3.0-or-later** (see `LICENSE`). It also
+PySen2Sem itself is licensed **GPL-3.0-or-later** (see `LICENSE`). It also
 **vendors** upstream source code and **redistributes or fetches** third-party model
 weights. Those carry their own terms, which are not superseded by this project's
 licence.
 
-Roughly 69% of `src/physiotrack` (about 35,600 of 51,300 lines, across `modules/`
+Roughly 69% of `src/pysen2sem` (about 35,600 of 51,300 lines, across `modules/`
 and `trackers/`) is vendored upstream code. Only one vendored component currently
-ships its upstream licence text (`src/physiotrack/modules/SegFace/LICENSE`).
+ships its upstream licence text (`src/pysen2sem/modules/SegFace/LICENSE`).
 
 > **Status: incomplete.** Rows marked **VERIFY** have not been confirmed against the
 > upstream licence and must be resolved before any redistribution, PyPI release, or
@@ -18,10 +18,10 @@ ships its upstream licence text (`src/physiotrack/modules/SegFace/LICENSE`).
 
 | Component | Licence | Why it matters |
 |---|---|---|
-| `mediapipe`, `onnxruntime`, `safetensors` (optional `face` extra) | Apache-2.0 / MIT / Apache-2.0 | Permissive and GPL-3.0-compatible; installed only with `physiotrack[face]`. |
-| `ultralytics` (YOLO/RT-DETR backends) | **AGPL-3.0** | AGPL-3.0 is *stronger* copyleft than GPL-3.0. A hard dependency on it constrains how PhysioTrack may be distributed and, in particular, how it may be offered as a network service. **Reconcile the project licence with this, or make the ultralytics-backed backends optional.** |
+| `mediapipe`, `onnxruntime`, `safetensors` (optional `face` extra) | Apache-2.0 / MIT / Apache-2.0 | Permissive and GPL-3.0-compatible; installed only with `pysen2sem[face]`. |
+| `ultralytics` (YOLO/RT-DETR backends) | **AGPL-3.0** | AGPL-3.0 is *stronger* copyleft than GPL-3.0. A hard dependency on it constrains how PySen2Sem may be distributed and, in particular, how it may be offered as a network service. **Reconcile the project licence with this, or make the ultralytics-backed backends optional.** |
 
-## Vendored source code (`src/physiotrack/modules/`)
+## Vendored source code (`src/pysen2sem/modules/`)
 
 | Component | Upstream | Licence | Notes |
 |---|---|---|---|
@@ -38,7 +38,7 @@ ships its upstream licence text (`src/physiotrack/modules/SegFace/LICENSE`).
 | `Gaze` | hysts / `pytorch_mpiigaze_demo` (ptgaze) | **MIT** (confirmed) | `face_model.py` (3D face template) and the network definitions in `networks.py` are copied from ptgaze; `inference.py` follows its head-pose normalisation. `LICENSE` vendored in the directory. |
 | `Yolo` (thin wrappers) | — | Project licence | Wrappers only; the model runtime is `ultralytics` (AGPL-3.0, above). |
 
-## Vendored source code (`src/physiotrack/trackers/`)
+## Vendored source code (`src/pysen2sem/trackers/`)
 
 | Component | Upstream | Licence | Notes |
 |---|---|---|---|
@@ -60,7 +60,7 @@ that *re-hosting* is itself the licence-sensitive act:
 
 | Source | Notes |
 |---|---|
-| `tharindu326/physiotrack` (Hugging Face) | Project-hosted. Includes **re-hosted Depth-Anything-V2 weights**, i.e. this project redistributes them — the upstream licence must permit that. |
+| `Multimodal-Sensing-Lab/pysen2sem` (Hugging Face) | Project-hosted. Includes **re-hosted Depth-Anything-V2 weights**, i.e. this project redistributes them — the upstream licence must permit that. |
 | `facebook/sapiens-*`, `noahcao/sapiens-pose-coco` | Upstream Sapiens weights. **VERIFY** terms. |
 | `JunkyByte/easy_ViTPose` | Upstream ViTPose weights. **VERIFY**. |
 | `walterzhu/MotionBERT` | Upstream MotionBERT weights. **VERIFY**; see SMPL note above. |

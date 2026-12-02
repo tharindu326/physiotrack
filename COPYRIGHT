@@ -1,7 +1,8 @@
-PhysioTrack — contactless human sensing and body-signal extraction from RGB video.
+PySen2Sem (formerly PhysioTrack) — from sensing to semantics for human understanding.
 
-Copyright (C) 2025-2026 Tharindu Ekanayake and the PhysioTrack contributors.
-Center for Machine Vision and Signal Analysis (CMVS), University of Oulu.
+Copyright (C) 2025-2026 Tharindu Ekanayake and the PySen2Sem contributors.
+Multimodal Sensing Lab, Center for Machine Vision and Signal Analysis (CMVS),
+University of Oulu.
 
 This program is free software: you can redistribute it and/or modify it under the
 terms of the GNU General Public License as published by the Free Software

@@ -10,20 +10,20 @@ Two ways to use it:
 
 The angles measured are the eight major anatomical joints (left/right shoulder,
 elbow, hip, knee), defined once in
-``physiotrack.signals.motion.features.JOINT_ANGLE_TRIPLETS``.
+``pysen2sem.signals.motion.features.JOINT_ANGLE_TRIPLETS``.
 """
 
 import cv2
-import physiotrack as pt
-from physiotrack.signals import JointAnglePlotter
+import pysen2sem as s2s
+from pysen2sem.signals import JointAnglePlotter
 
 
 # --- 1) End-to-end via the Video orchestrator --------------------------------
 def run_pipeline(video_path: str):
-    pt.Video(
+    s2s.Video(
         source=video_path,
-        detector=pt.Detection.Person(),
-        pose=pt.Pose.Person(),          # whole-body pose feeds the angle panel
+        detector=s2s.Detection.Person(),
+        pose=s2s.Pose.Person(),          # whole-body pose feeds the angle panel
         plot_angles=True,               # <- enables the left-side joint-angle overlay
         # angle_joints=["leftElbow", "rightElbow", "leftKnee", "rightKnee"],  # optional subset
     ).run(output_video="out_angles.mp4", output_json="poses.json")
@@ -31,7 +31,7 @@ def run_pipeline(video_path: str):
 
 # --- 2) Standalone, frame by frame -------------------------------------------
 def run_standalone(video_path: str):
-    pose = pt.Pose.Person()
+    pose = s2s.Pose.Person()
     plotter = JointAnglePlotter(rom=True, fps=30.0)   # 8 joints + clinical ROM
 
     cap = cv2.VideoCapture(video_path)

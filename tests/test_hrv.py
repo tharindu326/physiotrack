@@ -2,8 +2,8 @@
 import numpy as np
 import pytest
 
-from physiotrack.signals import hrv_time, hrv_nonlinear, hrv_frequency, sample_entropy
-from physiotrack.signals.ppg.hrv import approximate_entropy
+from pysen2sem.signals import hrv_time, hrv_nonlinear, hrv_frequency, sample_entropy
+from pysen2sem.signals.ppg.hrv import approximate_entropy
 from _synth import synth_rri
 
 
